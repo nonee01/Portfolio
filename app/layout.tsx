@@ -7,7 +7,9 @@ import { site } from "@/lib/content"
 import { JsonLd } from "./json-ld"
 import "./globals.css"
 
-const title = `${site.name} · ${site.role}`
+// Long for a search result, which cuts around 60 characters, but the tab,
+// the share card and the bookmark all show the whole programme.
+const title = `${site.name} · ${site.role} · ${site.track}`
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
