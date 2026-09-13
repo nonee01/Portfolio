@@ -12,6 +12,13 @@ export function JsonLd() {
       "@type": "CollegeOrUniversity",
       name: "ENSAM Meknès",
     },
+    // The actual programme, so the structured data matches the transcript.
+    hasCredential: {
+      "@type": "EducationalOccupationalCredential",
+      credentialCategory: "Engineering degree (in progress)",
+      educationalLevel: "3rd year",
+      name: "Electromechanical Engineering, Industrial Digitalization option",
+    },
     address: {
       "@type": "PostalAddress",
       addressLocality: "Meknès",

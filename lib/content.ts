@@ -4,7 +4,7 @@
 export const site = {
   name: "Yassine El Aidous",
   initials: "YEA",
-  role: "Software engineering student",
+  role: "Electromechanical engineering student",
   school: "ENSAM Meknès",
   location: "Meknès, Morocco",
   url: "https://yassine-elaidous.vercel.app",
@@ -16,7 +16,7 @@ export const site = {
   // Drop a PDF at public/cv.pdf and this button goes live.
   cv: "/cv.pdf",
   description:
-    "Software engineering student at ENSAM Meknès. Monitoring and alerting, security tooling, wire protocols written by hand, and the tools I use every day.",
+    "Electromechanical engineering student at ENSAM Meknès, Industrial Digitalization option. Monitoring and alerting, security tooling, wire protocols written by hand, and the tools I use every day.",
 }
 
 // Rotating lines under the hero. Same set as the GitHub profile header.
@@ -32,7 +32,7 @@ export const about = {
   paragraphs: [
     "Most of my work is monitoring and alerting. A service monitor for a production Linux estate, written against the JDK with no third-party dependency: thirteen protocol-aware checks, an alert engine whose hard part is suppression rather than detection, and ownership resolved from the machine's own Linux groups. It runs as the local monitoring service for that estate at 71 MB resident, 35 OS threads, no swap.",
     "The rest splits between security tooling, wire protocols I would rather implement than import, and tools I actually use. A PostgreSQL client that speaks the frontend/backend protocol directly, SCRAM-SHA-256 included, because taking a driver would have ended the no-dependency claim. An offline client for my school's results portal that implements the evaluation règlement from the official text.",
-    "I am a software engineering student at ENSAM Meknès. My most recent internship was at COD Partner, where the monitoring work below was built. Earlier work on SMT production lines and AOI systems is where the defect-analysis dashboard comes from.",
+    "I am a third-year engineering student at ENSAM Meknès, in Electromechanical Engineering, Industrial Digitalization option, which is where the industrial-software half of the degree lives. My most recent internship was at COD Partner, where the monitoring work below was built. Earlier work on SMT production lines and AOI systems is where the defect-analysis dashboard comes from.",
   ],
   // The honest note from the GitHub profile, kept because it explains the repo list.
   quiet: {
@@ -41,7 +41,7 @@ export const about = {
     close: "So the fair way to judge the private half is by what it does and what it is built from.",
   },
   facts: [
-    { label: "Studying", value: "Software engineering, ENSAM Meknès" },
+    { label: "Studying", value: "3rd year · Electromechanical Engineering, Industrial Digitalization" },
     { label: "Internship", value: "COD Partner, service monitoring" },
     { label: "Based in", value: "Meknès, Morocco" },
     { label: "Bias", value: "Zero dependencies" },
