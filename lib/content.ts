@@ -5,6 +5,8 @@ export const site = {
   name: "Yassine El Aidous",
   initials: "YEA",
   role: "Electromechanical engineering student",
+  // The ENSAM "option" inside the filière, the half the software work comes from.
+  track: "Industrial Digitalization",
   school: "ENSAM Meknès",
   location: "Meknès, Morocco",
   url: "https://yassine-elaidous.vercel.app",

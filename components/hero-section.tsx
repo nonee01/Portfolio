@@ -50,7 +50,7 @@ export function HeroSection() {
       <motion.div style={reduceMotion ? undefined : { y, opacity }} className="container-xl relative">
         <motion.div variants={container} initial="hidden" animate="visible">
           <motion.p variants={item} className="mono mb-6 text-xs tracking-[0.2em] text-tn-blue">
-            {site.role.toUpperCase()} · {site.school.toUpperCase()}
+            {site.role.toUpperCase()} · {site.track.toUpperCase()} · {site.school.toUpperCase()}
           </motion.p>
 
           <motion.h1 variants={item} className="hero-title mb-8 text-foreground">

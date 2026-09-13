@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og"
 import { site } from "@/lib/content"
 
 export const runtime = "edge"
-export const alt = `${site.name} · ${site.role}`
+export const alt = `${site.name} · ${site.role}, ${site.track}`
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
 
@@ -21,8 +21,13 @@ export default function OpengraphImage() {
           fontFamily: "sans-serif",
         }}
       >
-        <div style={{ display: "flex", color: "#7aa2f7", fontSize: 26, letterSpacing: 4 }}>
-          {site.role.toUpperCase()}
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <div style={{ display: "flex", color: "#7aa2f7", fontSize: 26, letterSpacing: 4 }}>
+            {site.role.toUpperCase()}
+          </div>
+          <div style={{ display: "flex", color: "#565f89", fontSize: 26, letterSpacing: 4 }}>
+            {site.track.toUpperCase()}
+          </div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column" }}>
