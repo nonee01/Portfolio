@@ -31,3 +31,9 @@ Git auto-deploy is not connected, so production goes out from the CLI:
 ```bash
 vercel deploy --prod --scope elaidousyassine-4202s-projects
 ```
+
+## Status
+
+Live at yassine-elaidous.vercel.app. Nothing pending as of 2026-11-14: last
+commit 2026-09-13 and the tree is clean. Content changes are one file,
+`lib/content.ts`.
