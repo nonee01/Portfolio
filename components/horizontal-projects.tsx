@@ -42,6 +42,13 @@ function ProjectPanel({ project, index }: { project: Project; index: number }) {
         </figure>
       )}
 
+      {project.image && (
+        <figure className="mt-6 overflow-hidden border border-border">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={project.image.src} alt={project.image.alt} className="block w-full" />
+        </figure>
+      )}
+
       <p className="mono mt-auto pt-6 text-xs leading-relaxed text-foreground-tertiary">
         {project.stack.join("  ·  ")}
       </p>

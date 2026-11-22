@@ -62,6 +62,7 @@ export type Project = {
   // A short muted loop, for the projects where seeing it run says more than
   // the blurb does. Poster is shown instead when the visitor asked for less motion.
   video?: { src: string; poster: string; alt: string }
+  image?: { src: string; alt: string }
 }
 
 export const projects: Project[] = [
@@ -148,6 +149,32 @@ export const projects: Project[] = [
       src: "/arthemis-flyby.mp4",
       poster: "/arthemis-flyby.jpg",
       alt: "Ten days of the free-return trajectory: out from Earth, around the far side of the Moon, and back, with the link dropping while the Moon is across the sight line.",
+    },
+  },
+  {
+    id: "spotweld-aoi",
+    title: "Spot weld AOI",
+    kind: "ENSAM · Computer vision",
+    blurb:
+      "A station photographs each resistance spot weld, finds it, measures it and sorts the specimen into OK or NOK. Every specimen keeps an ID so its tensile test can be checked against the verdict. A CNN ensemble judges, a YOLO model learns from the operator's corrections, and an electro-thermal weld model, cross-checked against Elmer FEM, predicts the nugget each setting should give.",
+    stack: ["Python", "PyTorch", "YOLO", "PySide6", "Rust", "Arduino"],
+    status: "private",
+    image: {
+      src: "/spotweld-aoi.jpg",
+      alt: "The station's window on an expelled weld: the photo with the weld boxed, the NOK verdict and the alarm line in red.",
+    },
+  },
+  {
+    id: "brake-gear-motor",
+    title: "Brake gear motor",
+    kind: "ENSAM · Mechanical design",
+    blurb:
+      "A design office project: choose and size the four connections that carry a brake gear motor's two output shafts, then deliver the report, the fits and tolerances, two A3 drawings and a STEP model that opens in CATIA. The model is scripted in FreeCAD and rendered in Blender, and a script re-checks every number in the report before each build.",
+    stack: ["FreeCAD", "Blender", "CATIA V5", "LaTeX", "Tolerancing"],
+    status: "private",
+    image: {
+      src: "/brake-gear-motor.jpg",
+      alt: "Render of the brake gear motor: the electric motor on the left, the gearbox housing and its output shaft on the right.",
     },
   },
 ]
