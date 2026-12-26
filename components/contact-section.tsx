@@ -38,7 +38,7 @@ export function ContactSection() {
           <h2 className="section-title mb-16">Contact</h2>
 
           <p className="hero-subtitle mb-16 max-w-3xl text-foreground">
-            Happy to talk about monitoring, systems work, or anything below. Mail is the fastest way to reach me.
+            Happy to talk about monitoring, systems work, or anything above. Mail is the fastest way to reach me.
           </p>
 
           <div className="mb-12 border-b border-border pb-5">
@@ -90,7 +90,7 @@ export function ContactSection() {
           <div className="mt-14 flex flex-wrap gap-4">
             <a
               href={`mailto:${site.email}`}
-              className="nav-text inline-flex items-center gap-2 bg-tn-blue px-7 py-3.5 text-tn-bg transition-opacity duration-300 hover:opacity-90"
+              className="nav-text inline-flex items-center gap-2 bg-foreground px-7 py-3.5 text-white transition-opacity duration-300 hover:opacity-90"
             >
               <Mail className="h-4 w-4" />
               Send a mail

@@ -14,15 +14,15 @@ export function MobileMenu({ isOpen, onClose }: { isOpen: boolean; onClose: () =
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.3 }}
-          className="fixed inset-0 z-[60] bg-tn-bg md:hidden"
+          className="fixed inset-0 z-[60] bg-white md:hidden"
         >
           <div className="container-xl flex h-full flex-col py-6">
             <div className="flex items-center justify-between">
-              <span className="mono text-sm tracking-widest text-foreground">{site.initials}</span>
+              <span className="plate-caps text-foreground">{site.name}</span>
               <button
                 type="button"
                 onClick={onClose}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-border text-foreground"
+                className="flex h-10 w-10 items-center justify-center border border-border text-foreground"
                 aria-label="Close menu"
               >
                 <X className="h-4 w-4" />

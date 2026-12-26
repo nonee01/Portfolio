@@ -52,7 +52,10 @@ export function OpeningSound() {
       window.addEventListener("click", first)
       window.addEventListener("keydown", first)
     }
-    return () => { done(); stop() }
+    // A phone keeps playing behind the lock screen or another app unless it is told not to.
+    const hide = () => { void (document.hidden ? sound.current?.suspend() : sound.current?.resume()) }
+    document.addEventListener("visibilitychange", hide)
+    return () => { done(); document.removeEventListener("visibilitychange", hide); stop() }
   }, [])
 
   const toggle = () => {
@@ -62,7 +65,7 @@ export function OpeningSound() {
   }
 
   return (
-    <button ref={button} type="button" onClick={toggle} className="fixed bottom-1 right-6 z-40 bg-background px-1 py-1 text-xs text-foreground-tertiary hover:text-foreground md:right-10">
+    <button ref={button} type="button" onClick={toggle} className="fixed right-[4.5rem] top-5 z-[55] h-10 px-2 text-xs text-foreground-tertiary hover:text-foreground md:bottom-1 md:right-10 md:top-auto md:z-40 md:h-auto md:bg-background md:px-1 md:py-1">
       {on ? "Mute" : "Play sound"}
     </button>
   )

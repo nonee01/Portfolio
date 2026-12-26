@@ -2,53 +2,28 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Tokyo Night. Names match the upstream palette so they stay greppable. */
+/* The technical plate: white paper, black ink, one red for the part that matters. */
 :root {
-  --tn-bg: #1a1b26;
-  --tn-bg-dark: #16161e;
-  --tn-bg-highlight: #292e42;
-  --tn-terminal-black: #414868;
-  --tn-fg: #c0caf5;
-  --tn-fg-dark: #a9b1d6;
-  --tn-fg-gutter: #3b4261;
-  --tn-comment: #565f89;
-  --tn-blue: #7aa2f7;
-  --tn-cyan: #7dcfff;
-  --tn-magenta: #bb9af7;
-  --tn-purple: #9d7cd8;
-  --tn-orange: #ff9e64;
-  --tn-yellow: #e0af68;
-  --tn-green: #9ece6a;
-  --tn-teal: #73daca;
-  --tn-red: #f7768e;
-
-  /* Catppuccin Mocha mauve. The one colour from outside Tokyo Night, and it
-     has a single job: position. Progress bars, counters, the aside that runs
-     alongside the main text. Blue stays the accent for identity and links. */
-  --ctp-mauve: #cba6f7;
-
-  --background: var(--tn-bg);
-  --foreground: var(--tn-fg);
-  --foreground-secondary: var(--tn-fg-dark);
-  --foreground-tertiary: var(--tn-comment);
-  --accent: var(--tn-blue);
-  --accent-position: var(--ctp-mauve);
-  --border: rgba(122, 162, 247, 0.14);
-  --transition-bezier: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --background: #ffffff;
+  --foreground: #111111;
+  --foreground-secondary: #444444;
+  --foreground-tertiary: #6b6b6b;
+  --accent: #d62728;
+  --border: #d4d4d4;
 }
 
 html {
   scroll-behavior: smooth;
-  background-color: var(--tn-bg);
+  background-color: var(--background);
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  font-family: var(--font-heros), Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 section {
@@ -57,18 +32,11 @@ section {
 }
 
 ::selection {
-  background-color: rgba(122, 162, 247, 0.3);
-  color: #fff;
+  background-color: #111111;
+  color: #ffffff;
 }
 
 @layer components {
-  .hero-title {
-    font-size: clamp(2rem, 8vw, 4.5rem);
-    font-weight: 700;
-    line-height: 1.05;
-    letter-spacing: -0.03em;
-  }
-
   .hero-subtitle {
     font-size: clamp(1.15rem, 3vw, 1.9rem);
     font-weight: 300;
@@ -82,7 +50,7 @@ section {
     line-height: 1.4;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: var(--tn-comment);
+    color: var(--foreground);
   }
 
   .project-title {
@@ -118,8 +86,7 @@ section {
   }
 
   .mono {
-    font-family: var(--font-geist-mono), ui-monospace, "SFMono-Regular", "JetBrains Mono", "Fira Code", Menlo, monospace;
-    font-variant-ligatures: none;
+    font-variant-numeric: tabular-nums;
   }
 
   .container-xl {
@@ -146,8 +113,8 @@ section {
   }
 
   .section-spacing {
-    padding-top: 8rem;
-    padding-bottom: 8rem;
+    padding-top: 4.5rem;
+    padding-bottom: 4.5rem;
   }
 
   @media (min-width: 768px) {
@@ -158,38 +125,363 @@ section {
   }
 
 
-  .cursor-dot {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 0.4rem;
-    height: 0.4rem;
-    background-color: var(--tn-blue);
-    border-radius: 9999px;
-    pointer-events: none;
-    z-index: 60;
+  .plate-take {
+    height: calc(var(--shots) * 130vh);
   }
 
-  .cursor-outline {
-    position: fixed;
-    top: 0;
+  .plate-caps,
+  .plate-title {
+    font-size: 0.8rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .plate-title {
+    font-size: clamp(1rem, 2.2vw, 1.5rem);
+    letter-spacing: 0.2em;
+    min-height: 1.4em;
+  }
+
+  .plate-line {
+    margin-top: 0.4rem;
+    max-width: 34rem;
+    font-size: 0.95rem;
+    color: var(--foreground-tertiary);
+  }
+
+  /* Set behind the canvas, so the machine stands in front of the letters. */
+  .plate-name {
+    position: absolute;
+    top: 25svh;
     left: 0;
-    width: 2rem;
-    height: 2rem;
-    border: 1px solid rgba(122, 162, 247, 0.55);
-    border-radius: 9999px;
+    right: 0;
+    text-align: center;
+    font-size: 11.6vw;
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+    transition: opacity 0.4s;
+  }
+
+  .plate-formula {
+    margin-bottom: 2.2rem;
+    max-width: 17rem;
+    animation: plate-in 0.8s 0.5s both;
+  }
+
+  .plate-formula img {
+    height: 3.4rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .plate-centred {
+    margin-inline: auto;
+    max-width: 30rem;
+    text-align: center;
+  }
+
+  .plate-centred img {
+    margin-inline: auto;
+  }
+
+  .plate-formula figcaption {
+    font-size: 0.8rem;
+    color: var(--foreground-tertiary);
+  }
+
+  .plate-link {
+    color: var(--foreground);
+    border-bottom: 1px solid var(--foreground);
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  .plate-link:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  /* A hairline axis with one tick per step. It stands upright on a phone. */
+  .plate-path li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0 0 2rem 1.5rem;
+    border-left: 1px solid var(--foreground);
+  }
+
+  .plate-path li::before {
+    content: "";
+    position: absolute;
+    left: -5px;
+    top: 0.45rem;
+    width: 9px;
+    height: 1px;
+    background: var(--foreground);
+  }
+
+  .plate-path strong {
+    font-size: 1.15rem;
+  }
+
+  .plate-path .plate-next > .mono,
+  .plate-path .plate-next strong {
+    color: var(--accent);
+  }
+
+  .plate-path .plate-next {
+    border-color: var(--accent);
+  }
+
+  .plate-path .plate-next::before {
+    background: var(--accent);
+  }
+
+  @media (min-width: 900px) {
+    .plate-path {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.5fr 1fr;
+    }
+
+    .plate-path li {
+      padding: 1.4rem 1.5rem 0 0;
+      border-left: 0;
+      border-top: 1px solid var(--foreground);
+    }
+
+    .plate-path li::before {
+      left: 0;
+      top: -5px;
+      width: 1px;
+      height: 9px;
+    }
+  }
+
+  .plate-tag {
+    position: absolute;
+    left: 0;
+    top: 0;
+    padding-left: 2.6rem;
+    margin-top: -2.2rem;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 5px #fff;
+    opacity: 0;
     pointer-events: none;
-    z-index: 60;
+    transition: opacity 0.4s;
+  }
+
+  .plate-tag i {
+    position: absolute;
+    left: 0;
+    top: 0.65rem;
+    width: 2.95rem;
+    height: 1px;
+    background: var(--foreground);
+    transform-origin: left;
+    transform: translateY(1.55rem) rotate(-39deg);
+  }
+
+  /* Near the right edge the name goes to the left of its part. */
+  .plate-tag-left {
+    left: auto;
+    right: 100%;
+    padding: 0 2.6rem 0 0;
+  }
+
+  .plate-tag-left i {
+    left: auto;
+    right: 0;
+    transform-origin: right;
+    transform: translateY(1.55rem) rotate(39deg);
+  }
+
+  .plate-tag i::before {
+    content: "";
+    position: absolute;
+    left: -2px;
+    top: -2px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--foreground);
+  }
+
+  .plate-tag-left i::before {
+    left: auto;
+    right: -2px;
+  }
+
+  .plate-step {
+    width: 1.6rem;
+    height: 0.9rem;
+    background: linear-gradient(var(--foreground), var(--foreground)) right center / 0.7rem 1px no-repeat;
+    transition: background-size 0.3s;
+  }
+
+  .plate-step:hover,
+  .plate-step[aria-current="true"] {
+    background-size: 1.6rem 1px;
+  }
+
+  .plate-step[aria-current="true"] {
+    background-image: linear-gradient(var(--accent), var(--accent));
+  }
+
+  .plate-scale {
+    position: absolute;
+    left: 2.5rem;
+    top: 30%;
+    display: flex;
+    height: 34%;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-left: 1.3rem;
+    font-size: 0.75rem;
+    color: var(--foreground-tertiary);
+    background: linear-gradient(#800000, #ff0000 12%, #ffff00 37%, #00ffff 63%, #0000ff 88%, #000080) left / 0.55rem 100% no-repeat;
+    animation: plate-in 0.6s both;
+  }
+
+  .plate-row {
+    display: grid;
+    gap: 1.5rem;
+    padding: 2.2rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .plate-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.3rem;
+    height: 2.3rem;
+    border: 1px solid var(--foreground);
+    border-radius: 50%;
+    font-size: 0.85rem;
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  .plate-row:hover .plate-number {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .plate-media > * {
+    width: 100%;
+    border: 1px solid var(--border);
+    filter: grayscale(1);
+    transition: filter 0.4s;
+  }
+
+  .plate-row:hover .plate-media > * {
+    filter: none;
+  }
+
+  @media (min-width: 900px) {
+    .plate-row {
+      grid-template-columns: 5rem 1fr 22rem;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .plate-name {
+      top: max(17svh, 8rem);
+      font-size: 19vw;
+      white-space: normal;
+    }
+
+    /* A thumb covers less of a tall page than a wheel does. */
+    .plate-take {
+      height: calc(var(--shots) * 100vh);
+    }
+
+    .plate-tag {
+      font-size: 0.75rem;
+    }
+
+    .plate-row {
+      row-gap: 0.9rem;
+    }
+
+    .plate-scale {
+      left: 1.5rem;
+      top: 18%;
+      height: 24%;
+    }
+
+    .plate-formula {
+      margin-bottom: 1.2rem;
+    }
+
+    .plate-formula img {
+      height: 2.8rem;
+      margin-bottom: 0.5rem;
+    }
+  }
+
+  /* A phone held on its side. */
+  @media (max-height: 500px) {
+    .plate-name {
+      top: 20svh;
+      font-size: 9vw;
+    }
+
+    .plate-line {
+      max-width: min(23rem, 40vw);
+    }
+
+    .plate-formula {
+      margin: 0 0 1rem;
+      text-align: left;
+    }
+
+    .plate-formula img {
+      height: 2.6rem;
+      margin: 0 0 0.4rem;
+    }
+
+    /* Beside the colour bar, which has no room above it here. */
+    .plate-take:has(.plate-scale) .plate-formula {
+      margin-left: 5.5rem;
+      max-width: 13rem;
+    }
+
+    .section-spacing {
+      padding-top: 4.5rem;
+      padding-bottom: 4.5rem;
+    }
+  }
+
+  /* A finger has no hover, and needs more room than a pointer. */
+  @media (hover: none) {
+    .plate-media > * {
+      filter: none;
+    }
+
+    .plate-link,
+    footer .inline-flex,
+    header a,
+    #contact button {
+      position: relative;
+    }
+
+    .plate-link::after,
+    footer .inline-flex::after,
+    header a::after,
+    #contact button::after {
+      content: "";
+      position: absolute;
+      inset: -0.8rem -0.5rem;
+    }
+  }
+
+  @keyframes plate-in {
+    from { opacity: 0; }
   }
 }
 
-/* The pointer ring is decoration; a coarse pointer has a real one already. */
-@media (pointer: coarse) {
-  .cursor-dot,
-  .cursor-outline {
-    display: none;
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
   html {

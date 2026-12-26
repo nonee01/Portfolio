@@ -13,9 +13,10 @@ components, so adding a project or changing a blurb is one file.
 
 The work section measures its own overflow instead of guessing a percentage, so
 the track lands on the last card at every breakpoint. Projects that are not
-public say so instead of linking nowhere, and the one project with a recording
-plays it on the card, muted and looping, falling back to a poster frame when
-the visitor has asked for reduced motion.
+public say so instead of linking nowhere. The projects with a recording
+(arthemis, cpp-dungeon) play it on the card, muted and looping, falling back to
+a poster frame when the visitor has asked for reduced motion. The other cards
+show one screenshot each, picked from `../personal/media/`.
 
 ## Running it
 

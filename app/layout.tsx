@@ -1,8 +1,7 @@
+import localFont from "next/font/local"
 import type { Metadata, Viewport } from "next"
 import type { ReactNode } from "react"
 import { Analytics } from "@vercel/analytics/react"
-import { GeistSans } from "geist/font/sans"
-import { GeistMono } from "geist/font/mono"
 import { site } from "@/lib/content"
 import { JsonLd } from "./json-ld"
 import { OpeningSound } from "@/components/opening-sound"
@@ -32,14 +31,22 @@ export const metadata: Metadata = {
   },
 }
 
+const heros = localFont({
+  src: [
+    { path: "./fonts/heros-regular.woff", weight: "400" },
+    { path: "./fonts/heros-bold.woff", weight: "700" },
+  ],
+  variable: "--font-heros",
+})
+
 export const viewport: Viewport = {
-  themeColor: "#1a1b26",
-  colorScheme: "dark",
+  themeColor: "#ffffff",
+  colorScheme: "light",
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
+    <html lang="en" className={heros.variable}>
       <body className="font-sans antialiased">
         {children}
         <OpeningSound />

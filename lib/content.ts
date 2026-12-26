@@ -18,35 +18,25 @@ export const site = {
   // Drop a PDF at public/cv.pdf and this button goes live.
   cv: "/cv.pdf",
   description:
-    "Electromechanical engineering student at ENSAM Meknès, Industrial Digitalization option. Monitoring and alerting, security tooling, wire protocols written by hand, and the tools I use every day.",
+    "Electromechanical engineering student at ENSAM Meknès. I design machines and write the software that runs them. Looking for an observation internship in July 2027.",
 }
 
-// Rotating lines under the hero. Same set as the GitHub profile header.
-export const taglines = [
-  "No framework where the JDK will do.",
-  "Suppression is harder than detection.",
-  "Two lists nobody reconciles are one list plus a lie.",
-  "Wire protocols, by hand, on purpose.",
-]
-
 export const about = {
-  lead: "I build the kind of software that has to keep running when nobody is watching it.",
+  lead: "I design machines and write the software that runs them.",
   paragraphs: [
-    "Most of my work is monitoring and alerting. A service monitor for a production Linux estate, written against the JDK with no third-party dependency: thirteen protocol-aware checks, an alert engine whose hard part is suppression rather than detection, and ownership resolved from the machine's own Linux groups. It runs as the local monitoring service for that estate at 71 MB resident, 35 OS threads, no swap.",
-    "The rest splits between security tooling, wire protocols I would rather implement than import, and tools I actually use. A PostgreSQL client that speaks the frontend/backend protocol directly, SCRAM-SHA-256 included, because taking a driver would have ended the no-dependency claim. An offline client for my school's results portal that implements the evaluation règlement from the official text.",
-    "I am a third-year engineering student at ENSAM Meknès, in Electromechanical Engineering, Industrial Digitalization option, which is where the industrial-software half of the degree lives. My most recent internship was at COD Partner, where the monitoring work below was built. Earlier work on SMT production lines and AOI systems is where the defect-analysis dashboard comes from.",
+    "I study electromechanical engineering at ENSAM Meknès, with the industrial digitalization option. In autumn 2026 I sized the shafts and connections of a brake gear motor with a teammate, and I was in charge of the software for a station that inspects spot welds.",
+    "I have seen both sides in companies too. At Lear I followed an electronics assembly line and built a dashboard of its test defects with a colleague. At COD Partner I wrote the tool that watches about 300 services on a Linux estate.",
+    "At school I lead the cybersecurity section of Gadz'IT, and I handle contacts and sponsoring for the Space Club. I speak Arabic, Amazigh, French and English.",
   ],
-  // The honest note from the GitHub profile, kept because it explains the repo list.
-  quiet: {
-    title: "Why the counters look quiet",
-    body: "Most of what I would want to show is not public, for four separate reasons. Some is covered by a confidentiality agreement: the monitoring work was built inside a company, against its estate, and the configuration alone is a map of an internal network and of who is on call for each part of it. Some is running in production right now, on machines that belong to someone else. Some is a product rather than a demonstration. And a good deal of it I simply use every day, which means it carries my data, my notes and my habits.",
-    close: "So the fair way to judge the private half is by what it does and what it is built from.",
-  },
-  facts: [
-    { label: "Studying", value: "3rd year · Electromechanical Engineering, Industrial Digitalization" },
-    { label: "Internship", value: "COD Partner, service monitoring" },
-    { label: "Based in", value: "Meknès, Morocco" },
-    { label: "Bias", value: "Zero dependencies" },
+  // Explains why so few projects link to their code.
+  quiet: "Much of my code is private, because it was written for a company or holds my own data. The parts list says what each project does.",
+  // The one marked `next` is drawn in red.
+  path: [
+    { when: "2024", what: "ENSAM Meknès", detail: "Start of the engineering degree" },
+    { when: "Summer 2025", what: "Lear, Salé", detail: "Internship on an electronics assembly line" },
+    { when: "Aug to Sept 2026", what: "COD Partner", detail: "Internship in service monitoring" },
+    { when: "July 2027", what: "Your company", detail: "Observation internship in aerospace, automotive electronics or semiconductors", next: true },
+    { when: "2029", what: "Engineer", detail: "Diplôme d'ingénieur d'État" },
   ],
 }
 
@@ -67,31 +57,45 @@ export type Project = {
 
 export const projects: Project[] = [
   {
-    id: "estate-monitoring",
-    title: "Estate monitoring",
-    kind: "COD Partner · monitoring",
+    id: "spotweld-aoi",
+    title: "Spot weld AOI",
+    kind: "ENSAM · Computer vision",
     blurb:
-      "An estate of 300 services throws off roughly 20 events a second. A team reads maybe ten messages a day before it starts ignoring the channel, and squeezing the first number down to the second is the whole job. Ownership resolves from the machine's own Linux groups.",
-    stack: ["Java (JDK only)", "systemd", "Prometheus", "Grafana", "Loki", "PostgreSQL wire protocol"],
+      "A station photographs each resistance spot weld, finds it, measures it and sorts the specimen into OK or NOK. Every specimen keeps an ID so its tensile test can be checked against the verdict. A CNN ensemble judges, a YOLO model learns from the operator's corrections, and an electro-thermal weld model, cross-checked against Elmer FEM, predicts the nugget each setting should give.",
+    stack: ["Python", "PyTorch", "YOLO", "PySide6", "Rust", "Arduino"],
     status: "private",
+    video: {
+      src: "/spotweld-aoi.mp4",
+      poster: "/spotweld-aoi-film.jpg",
+      alt: "Thirty seconds from the project film: the station photographs a weld, measures its nugget, judges it NOK and drops the specimen in the red bin.",
+    },
   },
   {
-    id: "ctf-platform",
-    title: "Competition security platform",
-    kind: "Security tooling",
+    id: "brake-gear-motor",
+    title: "Brake gear motor",
+    kind: "ENSAM · Mechanical design",
     blurb:
-      "A capture-the-flag event end to end: scoring, phase control, per-player DNS accounting, an AI-domain firewall, and the ten challenges that run on it.",
-    stack: ["Rust", "Ratatui", "HTTP API", "iptables"],
+      "A design office project: choose and size the four connections that carry a brake gear motor's two output shafts, then deliver the report, the fits and tolerances, two A3 drawings and a STEP model. The model is scripted in FreeCAD and rendered in Blender, and a script re-checks every number in the report before each build.",
+    stack: ["FreeCAD", "Blender", "LaTeX", "Tolerancing"],
     status: "private",
+    image: {
+      src: "/brake-gear-motor.jpg",
+      alt: "Render of the brake gear motor: the electric motor on the left, the gearbox housing and its output shaft on the right.",
+    },
   },
   {
-    id: "schoolapp-watcher",
-    title: "schoolapp_watcher",
-    kind: "School tooling",
+    id: "f1-monza",
+    title: "A lap of Monza",
+    kind: "ENSAM · Numerical methods",
     blurb:
-      "Offline CLI for the ENSAM results portal. Local store, watch mode with snapshot diffing, and the evaluation règlement implemented from the official text. One store behind a CLI, an HTTP API, Android and KDE clients.",
-    stack: ["Python", "SQLite", "Android", "KDE Plasma"],
-    repo: "https://github.com/nonee01/schoolapp_watcher",
+      "The Ferrari SF-23 and the Red Bull RB19 in qualifying at Monza in 2023, simulated with the methods of the course: direct and iterative linear systems, Newton, and schemes for ODEs and PDEs. The airflow in the film comes from an OpenFOAM simulation.",
+    stack: ["Python", "C++", "Rust", "OpenFOAM", "Blender"],
+    status: "private",
+    video: {
+      src: "/f1-monza.mp4",
+      poster: "/f1-monza.jpg",
+      alt: "One continuous shot around the Ferrari SF-23 in a dark studio, with white streaks showing the airflow around the car.",
+    },
   },
   {
     id: "ict-defect-dashboard",
@@ -101,6 +105,49 @@ export const projects: Project[] = [
       "Dashboard for in-circuit-test defects on an SMT line. Per-component failure rate and reliability, an SPC control chart, heatmaps, and a resolution workflow with live updates.",
     stack: ["TypeScript", "Next.js", "SPC", "Charting"],
     repo: "https://github.com/nonee01/ict-defect-dashboard",
+    image: {
+      src: "/ict-defect-dashboard.jpg",
+      alt: "The dashboard's overview page: navigation bar and the headline defect indicators.",
+    },
+  },
+  {
+    id: "estate-monitoring",
+    title: "Estate monitoring",
+    kind: "COD Partner · monitoring",
+    blurb:
+      "An estate of 300 services throws off roughly 20 events a second. A team reads maybe ten messages a day before it starts ignoring the channel, and squeezing the first number down to the second is the whole job. Ownership resolves from the machine's own Linux groups.",
+    stack: ["Java (JDK only)", "systemd", "Prometheus", "Grafana", "Loki", "PostgreSQL wire protocol"],
+    status: "private",
+    image: {
+      src: "/estate-monitoring.jpg",
+      alt: "The Grafana view on a fabricated estate: every watched service with its current state.",
+    },
+  },
+  {
+    id: "ctf-platform",
+    title: "Competition security platform",
+    kind: "Security tooling",
+    blurb:
+      "A capture-the-flag event end to end: scoring, phase control, per-player DNS accounting, an AI-domain firewall, and the ten challenges that run on it.",
+    stack: ["Rust", "Ratatui", "HTTP API", "iptables"],
+    status: "private",
+    image: {
+      src: "/ctf-platform.jpg",
+      alt: "The admin terminal's monitor view during an event, on fabricated data: the live feed of scoring and phase changes.",
+    },
+  },
+  {
+    id: "schoolapp-watcher",
+    title: "schoolapp_watcher",
+    kind: "School tooling",
+    blurb:
+      "Offline CLI for the ENSAM results portal. Local store, watch mode with snapshot diffing, and the evaluation règlement implemented from the official text. One store behind a CLI, an HTTP API, Android and KDE clients.",
+    stack: ["Python", "SQLite", "Android", "KDE Plasma"],
+    status: "private",
+    image: {
+      src: "/schoolapp-watcher.jpg",
+      alt: "schoolapp explain on one module, on synthetic marks: the grades, then each article of the règlement with its formula, value and source.",
+    },
   },
   {
     id: "practice-platforms",
@@ -110,6 +157,10 @@ export const projects: Project[] = [
       "Three of them, for Java, Rust and Git. Problem banks, hidden test suites, sandboxed repositories, and progress that survives syncing between two machines.",
     stack: ["Java", "Rust", "Python", "PostgreSQL", "Git plumbing"],
     status: "private",
+    image: {
+      src: "/practice-platforms.jpg",
+      alt: "The topic list of the Java practice platform in the terminal.",
+    },
   },
   {
     id: "lifeos",
@@ -128,6 +179,10 @@ export const projects: Project[] = [
       "Organises a course calendar into Google Calendar: colour assignment, validation with row numbers, statistics and splitting.",
     stack: ["Python", "Google Calendar API"],
     repo: "https://github.com/nonee01/calendar-organizer",
+    image: {
+      src: "/calendar-organizer.jpg",
+      alt: "A validation run on a course timetable, on fabricated data: each problem reported with its row number.",
+    },
   },
   {
     id: "cpp-dungeon",
@@ -136,6 +191,11 @@ export const projects: Project[] = [
     blurb: "A terminal game in C++ that teaches eleven language features, one per room, in French.",
     stack: ["C++", "Terminal UI"],
     repo: "https://github.com/nonee01/cpp-dungeon",
+    video: {
+      src: "/cpp-dungeon-playthrough.mp4",
+      poster: "/cpp-dungeon.jpg",
+      alt: "Fourteen seconds of play in the terminal, starting in the first room of the dungeon.",
+    },
   },
   {
     id: "arthemis",
@@ -152,29 +212,30 @@ export const projects: Project[] = [
     },
   },
   {
-    id: "spotweld-aoi",
-    title: "Spot weld AOI",
-    kind: "ENSAM · Computer vision",
+    id: "pendule-simple",
+    title: "Pendule simple",
+    kind: "ENSAM · Numerical methods",
     blurb:
-      "A station photographs each resistance spot weld, finds it, measures it and sorts the specimen into OK or NOK. Every specimen keeps an ID so its tensile test can be checked against the verdict. A CNN ensemble judges, a YOLO model learns from the operator's corrections, and an electro-thermal weld model, cross-checked against Elmer FEM, predicts the nugget each setting should give.",
-    stack: ["Python", "PyTorch", "YOLO", "PySide6", "Rust", "Arduino"],
+      "The simple pendulum and the stiff Van der Pol oscillator, solved with explicit Euler, RK4, implicit Euler and Störmer-Verlet, then compared on order, energy conservation and cost in evaluations of F. The defence ran on a live application of six boards, from the spherical pendulum in 3D to chaos, all behind one command-line tool.",
+    stack: ["Python", "NumPy", "SciPy", "Matplotlib", "PySide6"],
     status: "private",
-    image: {
-      src: "/spotweld-aoi.jpg",
-      alt: "The station's window on an expelled weld: the photo with the weld boxed, the NOK verdict and the alarm line in red.",
+    video: {
+      src: "/pendule-simple-tour.mp4",
+      poster: "/pendule-simple.jpg",
+      alt: "The start of the live application's tour: the spherical pendulum in 3D tracing its rosette, then the plane pendulum.",
     },
   },
   {
-    id: "brake-gear-motor",
-    title: "Brake gear motor",
-    kind: "ENSAM · Mechanical design",
+    id: "table-de-mixage",
+    title: "Table de mixage",
+    kind: "ENSAM · Signal processing",
     blurb:
-      "A design office project: choose and size the four connections that carry a brake gear motor's two output shafts, then deliver the report, the fits and tolerances, two A3 drawings and a STEP model that opens in CATIA. The model is scripted in FreeCAD and rendered in Blender, and a script re-checks every number in the report before each build.",
-    stack: ["FreeCAD", "Blender", "CATIA V5", "LaTeX", "Tolerancing"],
-    status: "private",
+      "A mixing desk for the signal-processing lab. Five channels, each with the blocks from the course switched on while someone talks: a limiter, a scream cut, spectral-subtraction noise removal and a three-band FIR equaliser. The plot shows the signal before and after, in time or in frequency, and an Android phone can join as a microphone over Wi-Fi. The Windows build runs from a USB stick, with nothing to install.",
+    stack: ["Rust", "egui", "cpal", "realfft", "Android NDK"],
+    repo: "https://github.com/nonee01/table-de-mixage",
     image: {
-      src: "/brake-gear-motor.jpg",
-      alt: "Render of the brake gear motor: the electric motor on the left, the gearbox housing and its output shaft on the right.",
+      src: "/table-de-mixage.jpg",
+      alt: "The mixing desk: five channel strips with their blocks, and the live plot of the chosen channel below.",
     },
   },
 ]

@@ -8,7 +8,9 @@ export function Footer() {
     <footer className="border-t border-border py-10">
       <div className="container-xl flex flex-col items-center justify-between gap-4 sm:flex-row">
         <p className="meta-text text-foreground-tertiary">
-          © {new Date().getFullYear()} {site.name}
+          © {new Date().getFullYear()} {site.name}. Car model by{" "}
+          <a className="underline" href="https://sketchfab.com/3d-models/scuderia-ferrari-f1-sf23-2023-ecb0f812bc454331bbe721655b0780ec">Redgrund</a>, simplified,{" "}
+          <a className="underline" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
         </p>
         <div className="flex items-center gap-7">
           <a
