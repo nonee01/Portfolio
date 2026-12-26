@@ -20,14 +20,18 @@ export function OpeningSound() {
     if (sound.current) return
     const ctx = new AudioContext(), volume = ctx.createGain()
     sound.current = ctx
-    volume.gain.value = 1.5
+    volume.gain.value = 0.95
     volume.connect(ctx.destination)
-    play(ctx, volume, ctx.currentTime + 0.1)
-    const clock = ctx.createConstantSource()
-    clock.onended = () => { if (sound.current === ctx) stop() }
-    clock.start()
-    clock.stop(ctx.currentTime + LENGTH + 0.5)
     setOn(true)
+    // In a task of its own, so the click that started it does not feel heavy.
+    setTimeout(() => {
+      if (sound.current !== ctx) return
+      play(ctx, volume, ctx.currentTime + 0.15)
+      const clock = ctx.createConstantSource()
+      clock.onended = () => { if (sound.current === ctx) stop() }
+      clock.start()
+      clock.stop(ctx.currentTime + LENGTH + 0.5)
+    })
   }
 
   useEffect(() => {
