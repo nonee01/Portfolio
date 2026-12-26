@@ -5,6 +5,7 @@ import { GeistSans } from "geist/font/sans"
 import { GeistMono } from "geist/font/mono"
 import { site } from "@/lib/content"
 import { JsonLd } from "./json-ld"
+import { OpeningSound } from "@/components/opening-sound"
 import "./globals.css"
 
 // Long for a search result, which cuts around 60 characters, but the tab,
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
       <body className="font-sans antialiased">
         {children}
+        <OpeningSound />
         <JsonLd />
         <Analytics />
       </body>
