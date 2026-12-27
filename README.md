@@ -1,40 +1,56 @@
 # Portfolio
 
-The personal site at [yassine-elaidous.vercel.app](https://yassine-elaidous.vercel.app).
-Next.js 14, Tailwind and framer-motion, Tokyo Night palette, with the work
-section scrolling sideways as the page scrolls down.
+My personal site, in [English](https://yassine-elaidous.vercel.app) and in
+[French](https://yassine-elaidous.vercel.app/fr). It is drawn like a technical
+plate, with black lines on white paper and colour only where the physics needs
+it.
 
-![The site](docs/hero.jpg)
+![The opening view](docs/hero.jpg)
 
-Everything the page renders comes from `lib/content.ts` rather than from the
-components, so adding a project or changing a blurb is one file.
+Scrolling moves one camera around four machines from my projects.
 
-![Selected work](docs/work.jpg)
+- A Ferrari SF-23 with the pressure and airflow of an OpenFOAM simulation
+- The station we built to inspect spot welds, assembled and exploded
+- A brake gear motor, cut open and then taken apart shaft by shaft
+- A spherical pendulum solved live, which you can grab and throw
 
-The work section measures its own overflow instead of guessing a percentage, so
-the track lands on the last card at every breakpoint. Projects that are not
-public say so instead of linking nowhere. The projects with a recording
-(arthemis, cpp-dungeon) play it on the card, muted and looping, falling back to
-a poster frame when the visitor has asked for reduced motion. The other cards
-show one screenshot each, picked from `../personal/media/`.
+![Four of the views](docs/machines.jpg)
+
+Below them come the parts list with all my projects, a short about section and
+the CV. The button at the top right changes the language of the page and of the
+CV without reloading.
+
+## How it works
+
+It uses Next.js 14, three.js, Tailwind and framer-motion.
+
+| Where | What |
+|---|---|
+| `lib/content.ts`, `lib/content.fr.ts` | Every word of the site. The build stops when something has no French version |
+| `lib/language.tsx` | Swaps the language in place |
+| `lib/shots.ts` | The camera path |
+| `lib/machine.ts` | Line drawing, section cuts and trails |
+| `lib/pendulum.ts` | The pendulum solver |
+| `lib/melody.ts` | The opening sound, synthesised in the browser |
+| `components/stage.tsx` | The 3D scene. It rebuilds itself when the device drops the graphics |
 
 ## Running it
 
 ```bash
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
 
-## Deploying
-
-Git auto-deploy is not connected, so production goes out from the CLI:
+The camera path and the pendulum have their own checks.
 
 ```bash
-vercel deploy --prod --scope elaidousyassine-4202s-projects
+node lib/shots.test.ts
+node lib/pendulum.test.ts
 ```
 
-## Status
+Vercel publishes the site from the `default` branch.
 
-Live at yassine-elaidous.vercel.app. Nothing pending as of 2026-11-14: last
-commit 2026-09-13 and the tree is clean. Content changes are one file,
-`lib/content.ts`.
+## Credits
+
+Car model by [Redgrund](https://sketchfab.com/3d-models/scuderia-ferrari-f1-sf23-2023-ecb0f812bc454331bbe721655b0780ec),
+simplified, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
