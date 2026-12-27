@@ -43,11 +43,6 @@ const words: Record<string, Words> = {
     stack: ["Rust", "Ratatui", "API HTTP", "iptables"],
     alt: "La vue de suivi du terminal d’administration pendant un événement, sur des données fictives, avec le fil des scores et des changements de phase.",
   },
-  "schoolapp-watcher": {
-    blurb:
-      "Outil en ligne de commande, utilisable hors ligne, pour le portail des résultats de l’ENSAM. Il garde une base locale, surveille les changements entre deux relevés et applique le règlement des évaluations d’après le texte officiel. Une seule base sert la ligne de commande, une API HTTP et des clients Android et KDE.",
-    alt: "La commande schoolapp explain sur un module, avec des notes fictives. On voit les notes, puis chaque article du règlement avec sa formule, sa valeur et sa source.",
-  },
   "practice-platforms": {
     title: "Plateformes d’exercices corrigés automatiquement",
     blurb:

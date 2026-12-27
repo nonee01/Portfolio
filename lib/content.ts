@@ -111,19 +111,6 @@ export const projects: Project[] = [
     },
   },
   {
-    id: "schoolapp-watcher",
-    title: "schoolapp_watcher",
-    kind: "School tooling",
-    blurb:
-      "Offline CLI for the ENSAM results portal. Local store, watch mode with snapshot diffing, and the evaluation règlement implemented from the official text. One store behind a CLI, an HTTP API, Android and KDE clients.",
-    stack: ["Python", "SQLite", "Android", "KDE Plasma"],
-    status: "private",
-    image: {
-      src: "/schoolapp-watcher.jpg",
-      alt: "schoolapp explain on one module, on synthetic marks: the grades, then each article of the règlement with its formula, value and source.",
-    },
-  },
-  {
     id: "practice-platforms",
     title: "Auto-graded practice platforms",
     kind: "Teaching tools",
