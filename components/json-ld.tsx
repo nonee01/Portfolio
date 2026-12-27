@@ -1,13 +1,13 @@
-import { site } from "@/lib/content"
+import { site, type Content } from "@/lib/content"
 
-export function JsonLd() {
+export function JsonLd({ words }: { words: Content }) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Person",
     name: site.name,
     url: site.url,
-    jobTitle: site.role,
-    description: site.description,
+    jobTitle: words.role,
+    description: words.description,
     alumniOf: {
       "@type": "CollegeOrUniversity",
       name: "ENSAM Meknès",
@@ -15,9 +15,9 @@ export function JsonLd() {
     // The actual programme, so the structured data matches the transcript.
     hasCredential: {
       "@type": "EducationalOccupationalCredential",
-      credentialCategory: "Engineering degree (in progress)",
-      educationalLevel: "3rd year",
-      name: "Electromechanical Engineering, Industrial Digitalization option",
+      credentialCategory: words.degree.category,
+      educationalLevel: words.degree.level,
+      name: words.degree.name,
     },
     address: {
       "@type": "PostalAddress",

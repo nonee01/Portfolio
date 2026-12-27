@@ -1,11 +1,12 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { skills } from "@/lib/content"
+import { useContent } from "@/lib/language"
 
 const ease = [0.25, 0.1, 0.25, 1] as const
 
 export function SkillsSection() {
+  const { nav, skills } = useContent()
   return (
     <section id="skills" className="section-spacing">
       <div className="container-xl">
@@ -16,12 +17,12 @@ export function SkillsSection() {
           transition={{ duration: 0.6, ease }}
           className="section-title mb-4"
         >
-          Stack
+          {nav.skills}
         </motion.h2>
 
         {skills.map((group, i) => (
           <motion.div
-            key={group.title}
+            key={i}
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-10%" }}

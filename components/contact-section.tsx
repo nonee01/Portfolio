@@ -4,6 +4,7 @@ import { useState } from "react"
 import { motion } from "framer-motion"
 import { ArrowUpRight, Check, Copy, Download, Github, Linkedin, Mail } from "lucide-react"
 import { site } from "@/lib/content"
+import { useContent } from "@/lib/language"
 
 const ease = [0.25, 0.1, 0.25, 1] as const
 
@@ -13,6 +14,7 @@ const links = [
 ]
 
 export function ContactSection() {
+  const { cv, nav, ui } = useContent()
   const [copied, setCopied] = useState(false)
 
   const copyEmail = async () => {
@@ -35,14 +37,14 @@ export function ContactSection() {
           viewport={{ once: true, margin: "-15%" }}
           transition={{ duration: 0.7, ease }}
         >
-          <h2 className="section-title mb-16">Contact</h2>
+          <h2 className="section-title mb-16">{nav.contact}</h2>
 
           <p className="hero-subtitle mb-16 max-w-3xl text-foreground">
-            Happy to talk about monitoring, systems work, or anything above. Mail is the fastest way to reach me.
+            {ui.invite}
           </p>
 
           <div className="mb-12 border-b border-border pb-5">
-            <span className="mono mb-3 block text-xs uppercase tracking-widest text-foreground-tertiary">Email</span>
+            <span className="mono mb-3 block text-xs uppercase tracking-widest text-foreground-tertiary">{ui.email}</span>
             <div className="flex flex-wrap items-center justify-between gap-4">
               <a
                 href={`mailto:${site.email}`}
@@ -54,10 +56,10 @@ export function ContactSection() {
                 type="button"
                 onClick={copyEmail}
                 className="nav-text inline-flex items-center gap-2 text-foreground-tertiary transition-colors duration-300 hover:text-foreground"
-                aria-label="Copy email address"
+                aria-label={ui.copyLabel}
               >
                 {copied ? <Check className="h-4 w-4 text-tn-green" /> : <Copy className="h-4 w-4" />}
-                {copied ? "Copied" : "Copy"}
+                {copied ? ui.copied : ui.copy}
               </button>
             </div>
           </div>
@@ -93,14 +95,14 @@ export function ContactSection() {
               className="nav-text inline-flex items-center gap-2 bg-foreground px-7 py-3.5 text-white transition-opacity duration-300 hover:opacity-90"
             >
               <Mail className="h-4 w-4" />
-              Send a mail
+              {ui.sendMail}
             </a>
             <a
-              href={site.cv}
+              href={cv}
               className="nav-text inline-flex items-center gap-2 border border-border px-7 py-3.5 text-foreground-secondary transition-colors duration-300 hover:border-tn-blue hover:text-foreground"
             >
               <Download className="h-4 w-4" />
-              Download CV
+              {ui.downloadCv}
             </a>
           </div>
         </motion.div>

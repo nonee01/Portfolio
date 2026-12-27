@@ -1,43 +1,17 @@
-// Single source of truth for everything the page renders.
-// Edit here, not in the components.
+// Everything the page says in English, and the links both languages share.
+// The French words are in content.fr.ts. Edit here, not in the components.
+
+export type Lang = "en" | "fr"
 
 export const site = {
   name: "Yassine El Aidous",
-  initials: "YEA",
-  role: "Electromechanical engineering student",
-  // The ENSAM "option" inside the filière, the half the software work comes from.
-  track: "Industrial Digitalization",
   school: "ENSAM Meknès",
-  location: "Meknès, Morocco",
   url: "https://yassine-elaidous.vercel.app",
   email: "y.elaidous@edu.umi.ac.ma",
   githubHandle: "nonee01",
   github: "https://github.com/nonee01",
   linkedin: "https://www.linkedin.com/in/yassine-el-aidous/",
   coffee: "https://coff.ee/elaidousyaz",
-  // Drop a PDF at public/cv.pdf and this button goes live.
-  cv: "/cv.pdf",
-  description:
-    "Electromechanical engineering student at ENSAM Meknès. I design machines and write the software that runs them. Looking for an observation internship in July 2027.",
-}
-
-export const about = {
-  lead: "I design machines and write the software that runs them.",
-  paragraphs: [
-    "I study electromechanical engineering at ENSAM Meknès, with the industrial digitalization option. In autumn 2026 I sized the shafts and connections of a brake gear motor with a teammate, and I was in charge of the software for a station that inspects spot welds.",
-    "I have seen both sides in companies too. At Lear I followed an electronics assembly line and built a dashboard of its test defects with a colleague. At COD Partner I wrote the tool that watches about 300 services on a Linux estate.",
-    "At school I lead the cybersecurity section of Gadz'IT, and I handle contacts and sponsoring for the Space Club. I speak Arabic, Amazigh, French and English.",
-  ],
-  // Explains why so few projects link to their code.
-  quiet: "Much of my code is private, because it was written for a company or holds my own data. The parts list says what each project does.",
-  // The one marked `next` is drawn in red.
-  path: [
-    { when: "2024", what: "ENSAM Meknès", detail: "Start of the engineering degree" },
-    { when: "Summer 2025", what: "Lear, Salé", detail: "Internship on an electronics assembly line" },
-    { when: "Aug to Sept 2026", what: "COD Partner", detail: "Internship in service monitoring" },
-    { when: "July 2027", what: "Your company", detail: "Observation internship in aerospace, automotive electronics or semiconductors", next: true },
-    { when: "2029", what: "Engineer", detail: "Diplôme d'ingénieur d'État" },
-  ],
 }
 
 export type Project = {
@@ -240,29 +214,137 @@ export const projects: Project[] = [
   },
 ]
 
-export const skills = [
-  {
-    title: "Systems and languages",
-    items: ["Java", "Rust", "Python", "C", "C++", "TypeScript"],
+export const en = {
+  lang: "en" as Lang,
+  path: "/",
+  cv: "/cv-en.pdf",
+  other: { path: "/fr", lang: "fr" as Lang, name: "Français" },
+  role: "Electromechanical engineering student",
+  // The ENSAM "option" inside the filière, the half the software work comes from.
+  track: "Industrial Digitalization",
+  description:
+    "Electromechanical engineering student at ENSAM Meknès. I design machines and write the software that runs them. Looking for an observation internship in July 2027.",
+  degree: { category: "Engineering degree (in progress)", level: "3rd year", name: "Electromechanical Engineering, Industrial Digitalization option" },
+
+  nav: { work: "Machines", projects: "Parts list", about: "About", skills: "Stack", contact: "Contact" },
+  ui: {
+    openMenu: "Open menu",
+    closeMenu: "Close menu",
+    source: "Source",
+    of: "of",
+    path: "Path so far, and what comes next",
+    downloadCv: "Download my CV",
+    write: "Write to me",
+    invite: "Happy to talk about monitoring, systems work, or anything above. Mail is the fastest way to reach me.",
+    email: "Email",
+    copyLabel: "Copy email address",
+    copy: "Copy",
+    copied: "Copied",
+    sendMail: "Send a mail",
+    carBy: "Car model by",
+    simplified: "simplified",
+    coffee: "Buy me a coffee",
+    mute: "Mute",
+    playSound: "Sound",
   },
-  {
-    title: "Runtime and infrastructure",
-    items: ["Linux", "systemd", "Docker", "Prometheus", "Grafana", "Loki"],
+
+  stage: {
+    label: "Four machines in 3D",
+    intro: "Electromechanical engineering student, industrial digitalization option. Scroll to walk around four of my projects.",
+    titles: { car: "A lap of Monza", station: "Weld inspection station", gear: "Brake gear motor", pendulum: "Pendule simple" },
+    // One per shot, after the name plate.
+    lines: [
+      "Ferrari SF-23, with the airflow of an OpenFOAM simulation.",
+      "It photographs a spot weld, measures it and sorts the specimen.",
+      "Every part of the machine, pulled out of its place.",
+      "The cradle tips and the specimen leaves for its bin.",
+      "Two output shafts and their connections, designed by a team of two.",
+      "Cut along the plane of the shafts. The parts we added are in red.",
+      "Each shaft with its bearings, keys and spacers, in assembly order.",
+      "A mass on a ball joint, solved live. Grab it and throw it.",
+      "From above, the orbit turns slowly on itself and draws a rosette.",
+    ],
+    // Named after the drawings in public/plate.
+    formulas: {
+      cp: { alt: "C p equals p minus p infinity, over one half rho U squared", note: "Pressure on the skin, red where the air stops and blue where it pulls." },
+      nugget: { alt: "d greater than or equal to 4 times the square root of t", note: "The smallest nugget the station accepts for a sheet of thickness t, in millimetres." },
+      key: { alt: "L greater than F over h times p adm", note: "Key length, set by the pressure the hub can take." },
+      pendulum: { alt: "r double dot equals g minus, r dot squared plus r dot g, over L squared, times r", note: "The tension keeps the mass on a sphere." },
+    },
+    // Named after the parts in the models.
+    parts: {
+      microscope: "Camera",
+      couronne_led: "Light ring",
+      plateau_berceau_g: "Cradle",
+      boitier_arduino: "Arduino",
+      bac_nok_d: "Reject bin",
+      arbre_7: "Pinion shaft",
+      arbre_12: "Output shaft",
+      roue_10: "Gear",
+      roue_4: "Chain wheel",
+      boitier_arbre_7: "Bearing housing",
+      mass: "Grab and throw",
+    },
+    film: "Watch the film",
+    fallback: "Render of the brake gear motor",
+    flag: "Flag of Morocco",
+    machines: "Machines",
+    view: "view",
+    start: "Start",
+    loading: "Loading the drawing",
   },
-  {
-    title: "Data",
-    items: ["PostgreSQL", "SQLite", "Wire protocols", "Text-as-database"],
+
+  about: {
+    lead: "I design machines and write the software that runs them.",
+    paragraphs: [
+      "I study electromechanical engineering at ENSAM Meknès, with the industrial digitalization option. In autumn 2026 I sized the shafts and connections of a brake gear motor with a teammate, and I was in charge of the software for a station that inspects spot welds.",
+      "I have seen both sides in companies too. At Lear I followed an electronics assembly line and built a dashboard of its test defects with a colleague. At COD Partner I wrote the tool that watches about 300 services on a Linux estate.",
+      "At school I lead the cybersecurity section of Gadz'IT, and I handle contacts and sponsoring for the Space Club. I speak Arabic, Amazigh, French and English.",
+    ],
+    // Explains why so few projects link to their code.
+    quiet: "Much of my code is private, because it was written for a company or holds my own data. The parts list says what each project does.",
+    // The one marked `next` is drawn in red.
+    path: [
+      { when: "2024", what: "ENSAM Meknès", detail: "Start of the engineering degree" },
+      { when: "Summer 2025", what: "Lear, Salé", detail: "Internship on an electronics assembly line" },
+      { when: "Aug to Sept 2026", what: "COD Partner", detail: "Internship in service monitoring" },
+      { when: "July 2027", what: "Your company", detail: "Observation internship in aerospace, automotive electronics or semiconductors", next: true },
+      { when: "2029", what: "Engineer", detail: "Diplôme d'ingénieur d'État" },
+    ],
   },
-  {
-    title: "Web",
-    items: ["Next.js", "React", "Tailwind", "Node"],
-  },
-  {
-    title: "Industrial and ML",
-    items: ["AOI systems", "Computer vision", "SPC", "Defect classification"],
-  },
-  {
-    title: "Tooling",
-    items: ["Git", "Bash", "Neovim", "LaTeX", "Obsidian"],
-  },
-]
+
+  projects,
+
+  skills: [
+    {
+      title: "Systems and languages",
+      items: ["Java", "Rust", "Python", "C", "C++", "TypeScript"],
+    },
+    {
+      title: "Runtime and infrastructure",
+      items: ["Linux", "systemd", "Docker", "Prometheus", "Grafana", "Loki"],
+    },
+    {
+      title: "Data",
+      items: ["PostgreSQL", "SQLite", "Wire protocols", "Text-as-database"],
+    },
+    {
+      title: "Web",
+      items: ["Next.js", "React", "Tailwind", "Node"],
+    },
+    {
+      title: "Industrial and ML",
+      items: ["AOI systems", "Computer vision", "SPC", "Defect classification"],
+    },
+    {
+      title: "Tooling",
+      items: ["Git", "Bash", "Neovim", "LaTeX", "Obsidian"],
+    },
+  ],
+}
+
+export type Content = typeof en
+
+// Long for a search result, which cuts around 60 characters, but the tab,
+// the share card and the bookmark all show the whole programme.
+export const titleOf = ({ role, track }: Content) => `${site.name} · ${role} · ${track}`

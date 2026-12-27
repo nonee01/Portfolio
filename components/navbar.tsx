@@ -4,20 +4,14 @@ import { useEffect, useState } from "react"
 import { motion } from "framer-motion"
 import { Menu } from "lucide-react"
 import { site } from "@/lib/content"
+import { useContent } from "@/lib/language"
 import { useActiveSection } from "@/lib/use-active-section"
 import { MobileMenu } from "./mobile-menu"
 
-export const navItems = [
-  { name: "Machines", id: "work" },
-  { name: "Parts list", id: "projects" },
-  { name: "About", id: "about" },
-  { name: "Stack", id: "skills" },
-  { name: "Contact", id: "contact" },
-]
-
-const sectionIds = navItems.map((item) => item.id)
+export const sectionIds = ["work", "projects", "about", "skills", "contact"] as const
 
 export function Navbar() {
+  const { change, nav, other, ui } = useContent()
   const [open, setOpen] = useState(false)
   const [pastStage, setPastStage] = useState(false)
   const active = useActiveSection(sectionIds)
@@ -51,31 +45,44 @@ export function Navbar() {
             {site.name}
           </a>
 
-          <nav className="hidden items-center gap-6 md:flex lg:gap-12">
-            {navItems.map((item) => (
+          <nav className="ml-auto hidden items-center gap-6 lg:flex xl:gap-12">
+            {sectionIds.map((id) => (
               <a
-                key={item.id}
-                href={`#${item.id}`}
+                key={id}
+                href={`#${id}`}
                 className={`plate-caps relative whitespace-nowrap transition-colors duration-300 ${
-                  active === item.id ? "text-foreground" : "text-foreground-tertiary hover:text-foreground-secondary"
+                  active === id ? "text-foreground" : "text-foreground-tertiary hover:text-foreground-secondary"
                 }`}
               >
-                {item.name}
-                {active === item.id && (
+                {nav[id]}
+                {active === id && (
                   <motion.span layoutId="nav-underline" className="absolute -bottom-1.5 left-0 h-px w-full bg-tn-blue" />
                 )}
               </a>
             ))}
           </nav>
 
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            className="flex h-10 w-10 items-center justify-center border border-border text-foreground transition-colors duration-300 hover:border-tn-blue md:hidden"
-            aria-label="Open menu"
-          >
-            <Menu className="h-4 w-4" />
-          </button>
+          <div className="flex items-center gap-3 lg:ml-6 xl:ml-12">
+            <a
+              href={other.path}
+              onClick={change}
+              hrefLang={other.lang}
+              lang={other.lang}
+              aria-label={other.name}
+              className="plate-caps whitespace-nowrap py-3 text-foreground underline underline-offset-4"
+            >
+              <span className="lg:hidden">{other.lang}</span>
+              <span className="hidden lg:inline">{other.name}</span>
+            </a>
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              className="flex h-10 w-10 items-center justify-center border border-border text-foreground transition-colors duration-300 hover:border-tn-blue lg:hidden"
+              aria-label={ui.openMenu}
+            >
+              <Menu className="h-4 w-4" />
+            </button>
+          </div>
         </div>
       </motion.header>
 

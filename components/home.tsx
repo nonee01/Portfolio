@@ -7,7 +7,7 @@ import { SkillsSection } from "@/components/skills-section"
 import { ContactSection } from "@/components/contact-section"
 import { Footer } from "@/components/footer"
 
-export default function Home() {
+export function Home() {
   return (
     <>
       <ScrollProgress />

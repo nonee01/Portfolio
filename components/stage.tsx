@@ -2,62 +2,44 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react"
 import * as THREE from "three"
-import { site } from "@/lib/content"
+import { site, type Content } from "@/lib/content"
+import { useContent } from "@/lib/language"
 import { floor, loadMachine, SectionOutline, shared, Trace, type Machine } from "@/lib/machine"
 import { fastest, hold, release, start, step, type State } from "@/lib/pendulum"
 import { ease, GEAR, middle, PENDULUM, SHOTS, STATION, take } from "@/lib/shots"
 
-type Text = { title: string; line: string; formula?: { src: string; alt: string; note: string; centred?: boolean }; link?: { href: string; label: string } }
+type Name = keyof Content["stage"]["titles"]
+type Shot = { machine: Name; formula?: keyof Content["stage"]["formulas"]; film?: string }
 
-const station = "Weld inspection station", gear = "Brake gear motor", pendulum = "Pendule simple"
-
-/** One entry per shot. The first is the name plate, which has its own layout. */
-const texts: (Text | null)[] = [
+/** One entry per shot, worded in lib/content. The first is the name plate, which has its own layout. */
+const shots: (Shot | null)[] = [
   null,
-  {
-    title: "A lap of Monza",
-    line: "Ferrari SF-23, with the airflow of an OpenFOAM simulation.",
-    formula: { src: "/plate/cp.svg", alt: "C p equals p minus p infinity, over one half rho U squared", note: "Pressure on the skin, red where the air stops and blue where it pulls.", centred: true },
-    link: { href: "/f1-monza.mp4", label: "Watch the film" },
-  },
-  { title: station, line: "It photographs a spot weld, measures it and sorts the specimen.", link: { href: "/spotweld-aoi.mp4", label: "Watch the film" } },
-  { title: station, line: "Every part of the machine, pulled out of its place." },
-  {
-    title: station,
-    line: "The cradle tips and the specimen leaves for its bin.",
-    formula: { src: "/plate/nugget.svg", alt: "d greater than or equal to 4 times the square root of t", note: "The smallest nugget the station accepts for a sheet of thickness t, in millimetres." },
-  },
-  { title: gear, line: "Two output shafts and their connections, designed by a team of two." },
-  { title: gear, line: "Cut along the plane of the shafts. The parts we added are in red." },
-  {
-    title: gear,
-    line: "Each shaft with its bearings, keys and spacers, in assembly order.",
-    formula: { src: "/plate/key.svg", alt: "L greater than F over h times p adm", note: "Key length, set by the pressure the hub can take." },
-  },
-  {
-    title: pendulum,
-    line: "A mass on a ball joint, solved live. Grab it and throw it.",
-    formula: { src: "/plate/pendulum.svg", alt: "r double dot equals g minus, r dot squared plus r dot g, over L squared, times r", note: "The tension keeps the mass on a sphere." },
-    link: { href: "/pendule-simple-tour.mp4", label: "Watch the film" },
-  },
-  { title: pendulum, line: "From above, the orbit turns slowly on itself and draws a rosette." },
+  { machine: "car", formula: "cp", film: "/f1-monza.mp4" },
+  { machine: "station", film: "/spotweld-aoi.mp4" },
+  { machine: "station" },
+  { machine: "station", formula: "nugget" },
+  { machine: "gear" },
+  { machine: "gear" },
+  { machine: "gear", formula: "key" },
+  { machine: "pendulum", formula: "pendulum", film: "/pendule-simple-tour.mp4" },
+  { machine: "pendulum" },
 ]
 
-const PENDULUM_SHOT = texts.findIndex((t) => t?.title === pendulum)
+const PENDULUM_SHOT = shots.findIndex((s) => s?.machine === "pendulum")
 
-type Label = { machine: "station" | "gear" | "pendulum"; part: string; text: string; shots: number[] }
+type Label = { machine: Name; part: keyof Content["stage"]["parts"]; shots: number[] }
 const labels: Label[] = [
-  { machine: "station", part: "microscope", text: "Camera", shots: [3] },
-  { machine: "station", part: "couronne_led", text: "Light ring", shots: [3] },
-  { machine: "station", part: "plateau_berceau_g", text: "Cradle", shots: [3] },
-  { machine: "station", part: "boitier_arduino", text: "Arduino", shots: [3] },
-  { machine: "station", part: "bac_nok_d", text: "Reject bin", shots: [3, 4] },
-  { machine: "gear", part: "arbre_7", text: "Pinion shaft", shots: [7] },
-  { machine: "gear", part: "arbre_12", text: "Output shaft", shots: [7] },
-  { machine: "gear", part: "roue_10", text: "Gear", shots: [7] },
-  { machine: "gear", part: "roue_4", text: "Chain wheel", shots: [7] },
-  { machine: "gear", part: "boitier_arbre_7", text: "Bearing housing", shots: [7] },
-  { machine: "pendulum", part: "mass", text: "Grab and throw", shots: [8, 9] },
+  { machine: "station", part: "microscope", shots: [3] },
+  { machine: "station", part: "couronne_led", shots: [3] },
+  { machine: "station", part: "plateau_berceau_g", shots: [3] },
+  { machine: "station", part: "boitier_arduino", shots: [3] },
+  { machine: "station", part: "bac_nok_d", shots: [3, 4] },
+  { machine: "gear", part: "arbre_7", shots: [7] },
+  { machine: "gear", part: "arbre_12", shots: [7] },
+  { machine: "gear", part: "roue_10", shots: [7] },
+  { machine: "gear", part: "roue_4", shots: [7] },
+  { machine: "gear", part: "boitier_arbre_7", shots: [7] },
+  { machine: "pendulum", part: "mass", shots: [8, 9] },
 ]
 
 /** Where each part goes along its shaft, from the exploded view of the report, in millimetres. */
@@ -89,12 +71,14 @@ function Typed({ text, still }: { text: string; still: boolean }) {
 }
 
 export function Stage() {
+  const { lang, stage } = useContent()
   const track = useRef<HTMLElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const name = useRef<HTMLHeadingElement>(null)
   const tags = useRef<(HTMLSpanElement | null)[]>([])
   const [shot, setShot] = useState(0)
   const [broken, setBroken] = useState(false)
+  const [life, setLife] = useState(0)
   const [loaded, setLoaded] = useState<string[]>([])
   const [still, setStill] = useState(false)
   const [top, setTop] = useState(() => fastest(start()))
@@ -105,13 +89,33 @@ export function Stage() {
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     setStill(calm)
 
+    // Phones and graphics drivers sometimes take the drawing context away, and the canvas stays blank for good.
+    // Show the picture, and build the scene again as soon as the browser gives a new context.
+    // Chromium can refuse one for two minutes after a crash, so the tries go on for about four.
+    let retry = 0
+    const again = (tries = 0) => {
+      retry = window.setTimeout(() => {
+        if (document.createElement("canvas").getContext("webgl2")) {
+          setLoaded([])
+          setBroken(false)
+          setLife((n) => n + 1)
+        } else if (tries < 8) {
+          setBroken(true)
+          again(tries + 1)
+        }
+      }, 500 * 2 ** tries)
+    }
+
     let renderer: THREE.WebGLRenderer
     try {
       renderer = new THREE.WebGLRenderer({ canvas: el, antialias: true, alpha: true, powerPreference: "high-performance" })
     } catch {
       setBroken(true)
-      return
+      again()
+      return () => clearTimeout(retry)
     }
+    const lost = () => { cancelAnimationFrame(frame); again() }
+    el.addEventListener("webglcontextlost", lost)
     const stop = new AbortController()
     const scene = new THREE.Scene()
     const camera = new THREE.PerspectiveCamera(28, 1, 0.5, 90)
@@ -391,7 +395,9 @@ export function Stage() {
 
     return () => {
       stop.abort()
+      clearTimeout(retry)
       cancelAnimationFrame(frame)
+      el.removeEventListener("webglcontextlost", lost)
       window.removeEventListener("resize", resize)
       el.removeEventListener("touchstart", keep)
       el.removeEventListener("pointerdown", down)
@@ -403,78 +409,79 @@ export function Stage() {
       })
       renderer.dispose()
     }
-  }, [])
+  }, [life])
 
-  const text = texts[shot]
-  const onStage = text?.title === station ? "station" : text?.title === gear ? "gear" : text?.title === pendulum ? "pendulum" : "car"
+  const now = shots[shot]
+  const onStage = now?.machine ?? "car"
+  const decimal = (v: number) => v.toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
   const go = (i: number) => {
     const el = track.current
     if (el) window.scrollTo({ top: el.offsetTop + middle(i) * (el.offsetHeight - window.innerHeight), behavior: still ? "auto" : "smooth" })
   }
 
   return (
-    <section id="work" ref={track} className="plate-take" style={{ "--shots": SHOTS } as CSSProperties} aria-label="Four machines in 3D">
+    <section id="work" ref={track} className="plate-take" style={{ "--shots": SHOTS } as CSSProperties} aria-label={stage.label}>
       <div className="sticky top-0 h-[100svh] overflow-hidden">
         <h1 ref={name} className="plate-name" style={{ opacity: shot === 0 ? 1 : 0 }}>
           {site.name}
         </h1>
         {broken ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src="/brake-gear-motor.jpg" alt="Render of the brake gear motor" className="absolute inset-0 m-auto max-h-[60%]" />
+          <img src="/brake-gear-motor.jpg" alt={stage.fallback} className="absolute inset-0 m-auto max-h-[60%]" />
         ) : (
-          <canvas ref={canvas} className="absolute inset-0 h-full w-full cursor-grab active:cursor-grabbing" aria-hidden="true" />
+          <canvas key={life} ref={canvas} className="absolute inset-0 h-full w-full cursor-grab active:cursor-grabbing" aria-hidden="true" />
         )}
 
         {labels.map((l, i) => (
           <span key={l.part} ref={(n) => { tags.current[i] = n }} className="plate-tag" aria-hidden="true">
             <i />
-            {l.text}
+            {stage.parts[l.part]}
           </span>
         ))}
 
         <div className="pointer-events-none absolute inset-x-0 bottom-0 px-6 pb-8 md:px-10">
-          {text ? (
+          {now ? (
             <>
-              {text.formula && (
-                <figure key={text.formula.src} className={text.formula.centred ? "plate-formula plate-centred" : "plate-formula"}>
+              {now.formula && (
+                <figure key={now.formula} className={now.formula === "cp" ? "plate-formula plate-centred" : "plate-formula"}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={text.formula.src} alt={text.formula.alt} />
-                  <figcaption>{text.formula.note}</figcaption>
+                  <img src={`/plate/${now.formula}.svg`} alt={stage.formulas[now.formula].alt} />
+                  <figcaption>{stage.formulas[now.formula].note}</figcaption>
                 </figure>
               )}
-              <h2 className="plate-title"><Typed text={text.title} still={still} /></h2>
+              <h2 className="plate-title"><Typed text={stage.titles[now.machine]} still={still} /></h2>
               <p className="plate-line">
-                {text.line}
-                {text.link && <a href={text.link.href} className="plate-link pointer-events-auto ml-3">{text.link.label}</a>}
+                {stage.lines[shot - 1]}
+                {now.film && <a href={now.film} className="plate-link pointer-events-auto ml-3 whitespace-nowrap">{stage.film}</a>}
               </p>
             </>
           ) : (
             <>
               <p className="plate-title">{site.school}</p>
-              <p className="plate-line">{site.role}, {site.track.toLowerCase()} option. Scroll to walk around four of my projects.</p>
+              <p className="plate-line">{stage.intro}</p>
             </>
           )}
         </div>
 
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/plate/logo-ensam.png" alt="ENSAM Meknès" className="absolute right-14 top-[5.2rem] w-20 [@media(max-height:500px)]:bottom-8 [@media(max-height:500px)]:top-auto md:bottom-8 md:right-20 md:top-auto md:w-28" />
-        <svg viewBox="0 0 45 30" className="absolute right-6 top-[5.9rem] w-6 [@media(max-height:500px)]:bottom-9 [@media(max-height:500px)]:top-auto md:bottom-9 md:right-10 md:top-auto md:w-7" role="img" aria-label="Flag of Morocco">
+        <svg viewBox="0 0 45 30" className="absolute right-6 top-[5.9rem] w-6 [@media(max-height:500px)]:bottom-9 [@media(max-height:500px)]:top-auto md:bottom-9 md:right-10 md:top-auto md:w-7" role="img" aria-label={stage.flag}>
           <path fill="#c1272d" d="M0 0h45v30H0z" />
           <path fill="none" stroke="#006233" strokeWidth="1.5" d="M22.5 8l4.1 12.7L15.8 12.8h13.4L18.4 20.7z" />
         </svg>
 
         {(shot === 1 || shot === PENDULUM_SHOT) && (
           <div key={shot} className="plate-scale" aria-hidden="true">
-            {(shot === 1 ? ["1", "0", "-1.5"] : [`${top.toFixed(1)} m/s`, "0"]).map((v) => <span key={v}>{v}</span>)}
+            {(shot === 1 ? ["1", "0", decimal(-1.5)] : [`${decimal(top)} m/s`, "0"]).map((v) => <span key={v}>{v}</span>)}
           </div>
         )}
 
-        <nav aria-label="Machines" className="absolute right-6 top-1/2 hidden -translate-y-1/2 flex-col gap-3 md:right-10 md:flex">
-          {texts.map((t, i) => (
-            <button key={i} onClick={() => go(i)} aria-label={t ? `${t.title}, view ${i}` : "Start"} aria-current={shot === i} className="plate-step" />
+        <nav aria-label={stage.machines} className="absolute right-6 top-1/2 hidden -translate-y-1/2 flex-col gap-3 md:right-10 md:flex">
+          {shots.map((s, i) => (
+            <button key={i} onClick={() => go(i)} aria-label={s ? `${stage.titles[s.machine]}, ${stage.view} ${i}` : stage.start} aria-current={shot === i} className="plate-step" />
           ))}
         </nav>
-        {!broken && !loaded.includes(onStage) && <p className="plate-line absolute left-1/2 top-1/2 -translate-x-1/2">Loading the drawing</p>}
+        {!broken && !loaded.includes(onStage) && <p className="plate-line absolute left-1/2 top-1/2 -translate-x-1/2">{stage.loading}</p>}
       </div>
     </section>
   )

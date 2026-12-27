@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 
 // Tracks which section owns the middle of the viewport, for the nav underline.
-export function useActiveSection(ids: string[]) {
+export function useActiveSection(ids: readonly string[]) {
   const [active, setActive] = useState(ids[0] ?? "")
 
   useEffect(() => {

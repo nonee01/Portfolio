@@ -1,12 +1,14 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { useContent } from "@/lib/language"
 import { LENGTH, play } from "@/lib/melody"
 
 const KEY = "sound"
 
 /** Plays the opening melody at the first click or key press, the earliest a browser allows. */
 export function OpeningSound() {
+  const { ui } = useContent()
   const button = useRef<HTMLButtonElement>(null)
   const sound = useRef<AudioContext | null>(null)
   const [on, setOn] = useState(false)
@@ -65,8 +67,8 @@ export function OpeningSound() {
   }
 
   return (
-    <button ref={button} type="button" onClick={toggle} className="fixed right-[4.5rem] top-5 z-[55] h-10 px-2 text-xs text-foreground-tertiary hover:text-foreground md:bottom-1 md:right-10 md:top-auto md:z-40 md:h-auto md:bg-background md:px-1 md:py-1">
-      {on ? "Mute" : "Play sound"}
+    <button ref={button} type="button" onClick={toggle} className="fixed right-[6.6rem] top-5 z-[55] h-10 px-2 text-xs text-foreground-tertiary hover:text-foreground md:bottom-1 md:right-10 md:top-auto md:z-40 md:h-auto md:bg-background md:px-1 md:py-1">
+      {on ? ui.mute : ui.playSound}
     </button>
   )
 }
