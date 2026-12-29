@@ -5,7 +5,7 @@ My personal site, in [English](https://yassine-elaidous.vercel.app) and in
 plate, with black lines on white paper and colour only where the physics needs
 it.
 
-![The opening view](docs/hero.jpg)
+[![One camera take past the four machines](media/loops/take.webp)](https://yassine-elaidous.vercel.app)
 
 Scrolling moves one camera around four machines from my projects.
 
@@ -14,7 +14,7 @@ Scrolling moves one camera around four machines from my projects.
 - A brake gear motor, cut open and then taken apart shaft by shaft
 - A spherical pendulum solved live, which you can grab and throw
 
-![Four of the views](docs/machines.jpg)
+![The gear motor taken apart](media/loops/gear.webp) ![The pendulum and its rosette](media/loops/pendulum.webp)
 
 Below them come the parts list with all my projects, a short about section and
 the CV. The button at the top right changes the language of the page and of the
