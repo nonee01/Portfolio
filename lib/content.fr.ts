@@ -1,8 +1,7 @@
 import { projects, type Content, type Project } from "./content"
 
-type Words = { title?: string; blurb: string; stack?: string[]; alt?: string }
+type Words = { title?: string; blurb: string; stack?: string[]; alt?: string; more?: string[] }
 
-/** One entry per project in content.ts, by id. `alt` describes its picture or film. */
 const words: Record<string, Words> = {
   "spotweld-aoi": {
     title: "Inspection de soudures par points",
@@ -16,6 +15,15 @@ const words: Record<string, Words> = {
       "Un projet de bureau d’études. Il fallait choisir et dimensionner les quatre liaisons qui portent les deux arbres de sortie d’un moto-réducteur frein, puis rendre le rapport, les ajustements et tolérances, deux plans A3 et une maquette STEP. La maquette est écrite en script dans FreeCAD et rendue dans Blender. Un script revérifie chaque nombre du rapport avant chaque version.",
     stack: ["FreeCAD", "Blender", "LaTeX", "Tolérancement"],
     alt: "Rendu du moto-réducteur frein, avec le moteur électrique à gauche, le carter du réducteur et son arbre de sortie à droite.",
+  },
+  quadrant: {
+    blurb:
+      "L’étude d’un variateur 24 V qui entraîne et freine un moteur dans les deux sens, sur un banc avec volant d’inertie. Au freinage, deux tiers de l’énergie du volant reviennent au bus continu. La faible inductance du moteur a décidé de la commande. En bipolaire, l’ondulation serait de 7,3 A pour un moteur de 6 A, contre 1,8 A en unipolaire. Le schéma, la carte à quatre couches et la CAO sont terminés et vérifiés en simulation. Le banc n’est pas encore construit.",
+    alt: "Rendu du banc d’essai sur fond bleu, avec le moteur, un accouplement rouge et le volant entre deux paliers, puis la carte et son dissipateur derrière.",
+    more: [
+      "La carte de près, avec six composants de puissance vissés au dissipateur, deux condensateurs bleus et les fils du moteur.",
+      "Le volant en acier sur son arbre, entre les deux paliers en aluminium.",
+    ],
   },
   "f1-monza": {
     title: "Un tour de Monza",
@@ -86,7 +94,7 @@ const words: Record<string, Words> = {
 
 function translate(p: Project): Project {
   const w = words[p.id]
-  if (!w || ((p.image || p.video) && !w.alt)) throw new Error(`No French version of the project ${p.id}`)
+  if (!w || ((p.image || p.video) && !w.alt) || p.more?.length !== w.more?.length) throw new Error(`No French version of the project ${p.id}`)
   return {
     ...p,
     title: w.title ?? p.title,
@@ -94,6 +102,7 @@ function translate(p: Project): Project {
     stack: w.stack ?? p.stack,
     image: p.image && { ...p.image, alt: w.alt! },
     video: p.video && { ...p.video, alt: w.alt! },
+    more: p.more?.map((m, i) => ({ ...m, alt: w.more![i] })),
   }
 }
 
@@ -131,9 +140,9 @@ export const fr: Content = {
   },
 
   stage: {
-    label: "Quatre machines en 3D",
-    intro: "Élève ingénieur en électromécanique, option digitalisation industrielle. Faites défiler la page pour tourner autour de quatre de mes projets.",
-    titles: { car: "Un tour de Monza", station: "Poste d’inspection de soudures", gear: "Moto-réducteur frein", pendulum: "Pendule simple" },
+    label: "Cinq machines en 3D",
+    intro: "Élève ingénieur en électromécanique, option digitalisation industrielle. Faites défiler la page pour tourner autour de cinq de mes projets.",
+    titles: { car: "Un tour de Monza", station: "Poste d’inspection de soudures", gear: "Moto-réducteur frein", quadrant: "Quadrant", pendulum: "Pendule simple" },
     lines: [
       "Ferrari SF-23, avec l’écoulement d’air d’une simulation OpenFOAM.",
       "Il photographie une soudure par points, la mesure et trie l’éprouvette.",
@@ -142,6 +151,13 @@ export const fr: Content = {
       "Deux arbres de sortie et leurs liaisons, conçus en binôme.",
       "Coupe dans le plan des arbres. Les pièces que nous avons ajoutées sont en rouge.",
       "Chaque arbre avec ses roulements, clavettes et entretoises, dans l’ordre de montage.",
+      "Un variateur 24 V qui entraîne et freine un volant d’inertie. Conçu et simulé, pas encore construit.",
+      "Le 24 V entre par un fusible et une diode. Deux condensateurs gardent la tension stable.",
+      "Q1 relie le moteur au 24 V puis le coupe, 20 000 fois par seconde. U1 commande sa grille.",
+      "Le courant traverse le moteur et fait tourner le volant.",
+      "De retour sur la carte, le shunt mesure le courant. Q4 l’envoie à la masse.",
+      "Au freinage, l’énergie revient. Au-dessus de 30,4 V, Q5 dissipe l’excédent dans une résistance.",
+      "La boucle entière à mi-tension. Les couleurs donnent la tension moyenne.",
       "Une masse sur une rotule, calculée en direct. Attrapez-la et lancez-la.",
       "Vue de dessus, l’orbite tourne lentement sur elle-même et dessine une rosace.",
     ],
@@ -149,6 +165,7 @@ export const fr: Content = {
       cp: { alt: "C p égale p moins p infini, sur un demi de rhô U au carré", note: "Pression sur la carrosserie, rouge où l’air s’arrête et bleu où il aspire." },
       nugget: { alt: "d supérieur ou égal à 4 fois la racine carrée de t", note: "Le plus petit noyau accepté par le poste pour une tôle d’épaisseur t, en millimètres." },
       key: { alt: "L supérieur à F sur h fois p adm", note: "Longueur de la clavette, fixée par la pression que le moyeu supporte." },
+      ripple: { alt: "Delta I égale V sur 8 L f", note: "La plus grande ondulation du courant en MLI unipolaire, 1,8 A sur ce moteur." },
       pendulum: { alt: "r deux points égale g moins, r point au carré plus r scalaire g, sur L au carré, fois r", note: "La tension garde la masse sur une sphère." },
     },
     parts: {
@@ -162,6 +179,18 @@ export const fr: Content = {
       roue_10: "Roue dentée",
       roue_4: "Roue à chaîne",
       boitier_arbre_7: "Boîtier",
+      motor_re_40: "Moteur",
+      flywheel: "Volant",
+      fuse: "Fusible",
+      diode: "Diode",
+      capacitors: "Condensateurs",
+      q1: "Q1",
+      u1: "U1 driver de grille",
+      shunt: "Shunt",
+      q4: "Q4",
+      q5: "Q5",
+      resistor: "Vers la résistance de freinage",
+      u4: "Comparateur",
       mass: "Attrapez et lancez",
     },
     film: "Voir le film",

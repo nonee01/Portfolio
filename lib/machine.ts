@@ -9,7 +9,7 @@ type PartHead = {
 }
 type Head = {
   lo: [number, number, number]; size: number; parts: PartHead[]
-  lines?: { fast: number; p: Slice; v: Slice; at: Slice }
+  lines?: { fast: number; pace?: number; p: Slice; v: Slice; at: Slice }
 }
 
 export type Part = {
@@ -146,6 +146,7 @@ function lineGeometry(points: Uint16Array, index: ArrayLike<number>, per: 2 | 4)
 
 export const INK = new THREE.Color("#111111")
 export const RED = new THREE.Color("#d62728")
+const COPPER = new THREE.Color("#a8a8a8")
 
 const STAYS_WHOLE = /^(arbre|clavette|vis|goupille|chaine|anneau)|billes/
 
@@ -191,7 +192,7 @@ export async function loadMachine(url: string, signal: AbortSignal): Promise<Mac
       polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
       uniforms: { uJet: q.value ? uniforms.uJet : { value: 0 }, uGain: uniforms.uGain, uCut: whole ? never : uniforms.uCut, uHatch: { value: (i % 2 ? 1 : -1) * (7 + (i % 3) * 2) }, uPixel: shared.uPixel },
     }))
-    const ink = added ? RED : INK, group = new THREE.Group()
+    const ink = added ? RED : q.kind === "copper" ? COPPER : INK, group = new THREE.Group()
     const meshes = [
       faces,
       new THREE.Mesh(lineGeometry(points, index(q.sharp), 2), line(ink, q.kind === "car" ? 0.8 : 0.95, false, whole)),
@@ -212,15 +213,15 @@ export async function loadMachine(url: string, signal: AbortSignal): Promise<Mac
   const machine: Machine = { root, parts, lo, size: head.size, uniforms }
   if (head.lines) {
     const p = new Int16Array(buffer, base + head.lines.p[0], head.lines.p[1])
-    machine.streams = streams(p, u8(head.lines.v), new Uint32Array(buffer, base + head.lines.at[0], head.lines.at[1]), head.lines.fast, head.size, uniforms.uJet)
+    machine.streams = streams(p, u8(head.lines.v), new Uint32Array(buffer, base + head.lines.at[0], head.lines.at[1]), head.lines.pace, head.size, uniforms.uJet)
     machine.streams.position.copy(lo)
     root.add(machine.streams)
   }
   return machine
 }
 
-/** Streamlines whose pulses travel at the simulated local speed. */
-function streams(p: Int16Array, v: Uint8Array, at: Uint32Array, fast: number, size: number, uJet: { value: number }) {
+/** Streamlines whose pulses travel at the simulated local speed, or at a steady pace when the file gives one. */
+function streams(p: Int16Array, v: Uint8Array, at: Uint32Array, pace: number | undefined, size: number, uJet: { value: number }) {
   const count = v.length - (at.length - 1), ab = new Float32Array(count * 6), data = new Float32Array(count * 4)
   const metres = size / 8000
   let n = 0
@@ -231,7 +232,7 @@ function streams(p: Int16Array, v: Uint8Array, at: Uint32Array, fast: number, si
       for (let k = 0; k < 3; k++) { ab[n * 6 + k] = p[i * 3 + k] * metres; ab[n * 6 + 3 + k] = p[i * 3 + 3 + k] * metres }
       const step = Math.hypot(ab[n * 6 + 3] - ab[n * 6], ab[n * 6 + 4] - ab[n * 6 + 1], ab[n * 6 + 5] - ab[n * 6 + 2])
       const speed = Math.max(0.12, v[i] / 255)
-      const next = when + step / (speed * 7)
+      const next = when + step / (pace ?? speed * 7)
       data.set([when, next, v[i] / 255, seed], n * 4)
       when = next
       n++

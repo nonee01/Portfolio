@@ -6,7 +6,7 @@ import { site, type Content } from "@/lib/content"
 import { useContent } from "@/lib/language"
 import { floor, loadMachine, SectionOutline, shared, Trace, type Machine } from "@/lib/machine"
 import { fastest, hold, release, start, step, type State } from "@/lib/pendulum"
-import { ease, GEAR, middle, PENDULUM, SHOTS, STATION, take } from "@/lib/shots"
+import { ease, GEAR, middle, PENDULUM, QUADRANT, SHOTS, STATION, take } from "@/lib/shots"
 
 type Name = keyof Content["stage"]["titles"]
 type Shot = { machine: Name; formula?: keyof Content["stage"]["formulas"]; film?: string }
@@ -21,13 +21,18 @@ const shots: (Shot | null)[] = [
   { machine: "gear" },
   { machine: "gear" },
   { machine: "gear", formula: "key" },
+  { machine: "quadrant" },
+  ...Array<Shot>(5).fill({ machine: "quadrant" }),
+  { machine: "quadrant", formula: "ripple" },
   { machine: "pendulum", formula: "pendulum", film: "/pendule-simple-tour.mp4" },
   { machine: "pendulum" },
 ]
 
+const CURRENT_SHOT = shots.findIndex((s) => s?.machine === "quadrant") + 1
 const PENDULUM_SHOT = shots.findIndex((s) => s?.machine === "pendulum")
 
-type Label = { machine: Name; part: keyof Content["stage"]["parts"]; shots: number[] }
+/** `at` points at a spot of the machine, in model units, for what is not a part of its own. */
+type Label = { machine: Name; part: keyof Content["stage"]["parts"]; shots: number[]; at?: [number, number, number] }
 const labels: Label[] = [
   { machine: "station", part: "microscope", shots: [3] },
   { machine: "station", part: "couronne_led", shots: [3] },
@@ -39,7 +44,21 @@ const labels: Label[] = [
   { machine: "gear", part: "roue_10", shots: [7] },
   { machine: "gear", part: "roue_4", shots: [7] },
   { machine: "gear", part: "boitier_arbre_7", shots: [7] },
-  { machine: "pendulum", part: "mass", shots: [8, 9] },
+  { machine: "quadrant", part: "motor_re_40", shots: [8] },
+  { machine: "quadrant", part: "flywheel", shots: [8] },
+  { machine: "quadrant", part: "fuse", shots: [9], at: [-22, 105, 20] },
+  { machine: "quadrant", part: "diode", shots: [9], at: [-21, 113, 27] },
+  { machine: "quadrant", part: "capacitors", shots: [9], at: [-13, 90, 30] },
+  { machine: "quadrant", part: "q1", shots: [10], at: [15, 113, 24] },
+  { machine: "quadrant", part: "u1", shots: [10], at: [40, 98.5, 13.5] },
+  { machine: "quadrant", part: "motor_re_40", shots: [11] },
+  { machine: "quadrant", part: "flywheel", shots: [11] },
+  { machine: "quadrant", part: "shunt", shots: [12], at: [80, 103, 13] },
+  { machine: "quadrant", part: "q4", shots: [12], at: [66, 113, 24] },
+  { machine: "quadrant", part: "q5", shots: [13], at: [-4, 113, 24] },
+  { machine: "quadrant", part: "resistor", shots: [13], at: [-27, 76, 20] },
+  { machine: "quadrant", part: "u4", shots: [13], at: [21, 73, 13.5] },
+  { machine: "pendulum", part: "mass", shots: [15, 16] },
 ]
 
 /** Where each part goes along its shaft, from the exploded view of the report, in millimetres. */
@@ -52,7 +71,9 @@ const spread: [prefix: string, radial: number, axial: number][] = [
 ]
 
 const TIPS = /berceau|butee|chariot_x|doigt|support_moteur|fin_de_course|machoire|nema17_[xy]|vis_t8_[xy]|accouplement|ecrou|pignon|aimant|palonnier|axe_8mm|capteur|eprouvette/
-const STATION_SCALE = 7 / 1000, GEAR_SCALE = 8 / 1000, PENDULUM_SCALE = 2.2 / 1000
+// What turns with the motor, about a shaft 55 mm above the base plate.
+const TURNS = /^(motor_shaft|coupling|shaft|flywheel|spacer_)/, AXIS = 55
+const STATION_SCALE = 7 / 1000, GEAR_SCALE = 8 / 1000, QUADRANT_SCALE = 24 / 1000, PENDULUM_SCALE = 2.2 / 1000
 
 function Typed({ text, still }: { text: string; still: boolean }) {
   const [n, setN] = useState(still ? text.length : 0)
@@ -121,7 +142,7 @@ export function Stage() {
     const camera = new THREE.PerspectiveCamera(28, 1, 0.5, 90)
     camera.up.set(0, 0, 1)
 
-    let car: Machine | undefined, weld: Machine | undefined, motor: Machine | undefined, outline: SectionOutline | undefined
+    let car: Machine | undefined, weld: Machine | undefined, motor: Machine | undefined, bench: Machine | undefined, outline: SectionOutline | undefined
     const cradle = new THREE.Group()
     let specimen: THREE.Group | undefined
     const burst: { group: THREE.Group; by: THREE.Vector3 }[] = []
@@ -129,13 +150,14 @@ export function Stage() {
     const pinned: { label: Label; group: THREE.Object3D; centre: THREE.Vector3 }[] = []
     const pin = (machine: Machine, which: Label["machine"]) => {
       for (const label of labels) {
+        if (label.machine === which && label.at) pinned.push({ label, group: machine.root, centre: new THREE.Vector3(...label.at) })
         const part = label.machine === which && machine.parts.find((q) => q.name === label.part)
         if (part) pinned.push({ label, group: part.group, centre: part.centre })
       }
     }
 
-    const grounds = [floor(2.6, 0.8), floor(2.0, 1.1), floor(1.9, 0.7), floor(0.02, 0.02)]
-    ;[0, STATION, GEAR, PENDULUM].forEach((x, i) => { grounds[i].position.x = x; scene.add(grounds[i]) })
+    const grounds = [floor(2.6, 0.8), floor(2.0, 1.1), floor(1.9, 0.7), floor(0.02, 0.02), floor(2.9, 2.5)]
+    ;[0, STATION, GEAR, PENDULUM, QUADRANT].forEach((x, i) => { grounds[i].position.x = x; scene.add(grounds[i]) })
 
     const failed = (e: unknown) => { if (!stop.signal.aborted) { console.error(e); setBroken(true) } }
 
@@ -186,6 +208,22 @@ export function Stage() {
       outline.mesh.forEach((x) => m.root.add(x))
       pin(m, "gear")
       setLoaded((l) => [...l, "gear"])
+      scene.add(m.root)
+    }).catch(failed)
+
+    const rotor: THREE.Group[] = []
+    loadMachine("/models/quadrant.bin.gz", stop.signal).then((m) => {
+      bench = m
+      m.root.scale.setScalar(QUADRANT_SCALE)
+      m.root.position.set(QUADRANT, 0, 0).sub(new THREE.Vector3(27, 38, -12).multiplyScalar(QUADRANT_SCALE))
+      for (const part of m.parts) {
+        if (TURNS.test(part.name)) rotor.push(part.group)
+        // The guard is clear, so only its lines are drawn.
+        if (part.name === "guard") part.group.children[0].visible = false
+      }
+      if (m.streams) m.streams.material.uniforms.uWidth.value = 2
+      pin(m, "quadrant")
+      setLoaded((l) => [...l, "quadrant"])
       scene.add(m.root)
     }).catch(failed)
 
@@ -352,6 +390,17 @@ export function Stage() {
         grounds[2].material.uniforms.uShadow.value = 1 - s
       }
 
+      if (bench) {
+        bench.root.visible = grounds[4].visible = Math.abs(pose.at[0] - QUADRANT) < 14
+        bench.uniforms.uJet.value = pose.jet
+        if (bench.streams) bench.streams.material.uniforms.uAir.value = pose.air
+        const a = shared.uTime.value * 1.2
+        for (const g of rotor) {
+          g.rotation.x = a
+          g.position.set(0, AXIS * Math.sin(a), AXIS * (1 - Math.cos(a)))
+        }
+      }
+
       spot.r = 0
       if (swing) {
         swing.root.visible = grounds[3].visible = Math.abs(pose.at[0] - PENDULUM) < 14
@@ -432,6 +481,16 @@ export function Stage() {
           <canvas key={life} ref={canvas} className="absolute inset-0 h-full w-full cursor-grab active:cursor-grabbing" aria-hidden="true" />
         )}
 
+        {/* In the close views of the board the drawing fills the screen, so the menu and the text get white behind them. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 transition-opacity duration-500"
+          style={{
+            opacity: onStage === "quadrant" && shot >= CURRENT_SHOT && shot < PENDULUM_SHOT - 1 ? 1 : 0,
+            background: "linear-gradient(#fff 4.5rem, transparent 8rem), linear-gradient(to top, #fff 6.5rem, transparent 13rem)",
+          }}
+        />
+
         {labels.map((l, i) => (
           <span key={l.part} ref={(n) => { tags.current[i] = n }} className="plate-tag" aria-hidden="true">
             <i />
@@ -470,9 +529,9 @@ export function Stage() {
           <path fill="none" stroke="#006233" strokeWidth="1.5" d="M22.5 8l4.1 12.7L15.8 12.8h13.4L18.4 20.7z" />
         </svg>
 
-        {(shot === 1 || shot === PENDULUM_SHOT) && (
-          <div key={shot} className="plate-scale" aria-hidden="true">
-            {(shot === 1 ? ["1", "0", decimal(-1.5)] : [`${decimal(top)} m/s`, "0"]).map((v) => <span key={v}>{v}</span>)}
+        {(shot === 1 || (onStage === "quadrant" && shot >= CURRENT_SHOT) || shot === PENDULUM_SHOT) && (
+          <div key={onStage} className="plate-scale" aria-hidden="true">
+            {(shot === 1 ? ["1", "0", decimal(-1.5)] : onStage === "quadrant" ? ["24 V", "0"] : [`${decimal(top)} m/s`, "0"]).map((v) => <span key={v}>{v}</span>)}
           </div>
         )}
 

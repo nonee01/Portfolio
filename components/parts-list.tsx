@@ -43,6 +43,12 @@ export function PartsList() {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={p.image.src} alt={p.image.alt} loading="lazy" />
                 )}
+                {p.more && (
+                  <div className="mt-3 grid grid-cols-2 gap-3 border-0">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {p.more.map((m) => <img key={m.src} src={m.src} alt={m.alt} loading="lazy" />)}
+                  </div>
+                )}
               </div>
             </li>
           ))}

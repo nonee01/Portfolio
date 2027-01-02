@@ -3,9 +3,9 @@ import {mkdirSync} from "node:fs";
 // node loop.mjs <outdir> 4127 800 500 'car:90:1.75>2.65>1.75'
 // node loop.mjs <outdir> 4127 800 500 'station:110:4.1>5.6>5.6>4.1'
 // node loop.mjs <outdir> 4127 800 500 'gear:120:9.0>10.9>12.5>12.5>10.9>9.0'
-// node loop.mjs <outdir> 4127 800 500 'pendulum:110:13.7>14.5>13.7'
-// node loop.mjs <outdir> 4127 1280 640 'take:400:0@0.15>3.4@0.6>4.1@1.75>5.7@2.6>6.6@3.45>7.2@4.1>7.9@5.1>9.4@6>10.3@7.1>11.3@8.5>11.8@9.1>12.4@10.2>13.6@11.15>14.3@11.95>15.6@12.85>16.3@13.7>17.8@14.55>18.5@15.35>20@16.2'
-// Then: ffmpeg -framerate 20 -i loops/car/%03d.png -vf scale=640:-1 -c:v libwebp_anim -quality 55 -loop 0 car.webp  (take: 1000 wide, quality 45)
+// node loop.mjs <outdir> 4127 800 500 'pendulum:110:25.6>26.4>25.6'
+// node loop.mjs <outdir> 4127 1280 640 'take:708:0@0.15>3.4@0.6>4.1@1.75>5.7@2.6>6.6@3.45>7.2@4.1>7.9@5.1>9.4@6>10.3@7.1>11.3@8.5>11.8@9.1>12.4@10.2>13.6@11.15>14.3@11.95>15.6@12.85>16.3@13.7>17.8@14.55>18.5@15.35>20@16.25>20.7@17.05>22.2@17.95>22.9@18.75>24.4@19.65>25.1@20.45>26.6@21.35>27.3@22.15>28.8@23.05>29.5@23.85>31@24.75>31.7@25.6>33.2@26.45>33.9@27.25>35.4@28.1'
+// Then: ffmpeg -framerate 20 -i loops/car/%03d.png -vf scale=640:-1 -c:v libwebp_anim -quality 55 -loop 0 car.webp  (take: fps=12, 800 wide, quality 28)
 import {spawn} from "node:child_process"; import {mkdtempSync, writeFileSync} from "node:fs";
 const [,,S,site,W,H,list,prefix="q"]=process.argv, port=9500+Math.floor(Math.random()*400), dir=mkdtempSync(S+"/cdp-");
 const ch=spawn("chromium",["--headless=new","--use-angle=gl","--enable-gpu","--ignore-gpu-blocklist","--hide-scrollbars","--disable-accelerated-video-decode",`--user-data-dir=${dir}`,`--remote-debugging-port=${port}`,`--window-size=${W},${H}`,"about:blank"],{stdio:"ignore"});
@@ -18,7 +18,7 @@ const js=async e=>(await cmd("Runtime.evaluate",{expression:e,returnByValue:true
 await cmd("Runtime.enable"); await cmd("Emulation.setDeviceMetricsOverride",{width:+W,height:+H,deviceScaleFactor:1,mobile:+W<600});
 
 // list = name:frames:s0>s1>...  (camera times, eased between them), 20 frames a second
-const [name,frames,path]=list.split(":"), N=+frames, stops=path.split(">").map(x=>+x.split("@").pop()), L=16.3; mkdirSync(`${S}/loops/${name}`,{recursive:true});
+const [name,frames,path]=list.split(":"), N=+frames, stops=path.split(">").map(x=>+x.split("@").pop()), L=28.2; mkdirSync(`${S}/loops/${name}`,{recursive:true});
 await cmd("Page.enable");
 await cmd("Page.addScriptToEvaluateOnNewDocument",{source:`(()=>{let t=1000,q=[],iv=new Map(),n=1e6;performance.now=()=>t;window.requestAnimationFrame=f=>{q.push([++n,f]);return n};window.cancelAnimationFrame=i=>{q=q.filter(([k])=>k!==i)};
 window.setInterval=(f,ms)=>{iv.set(++n,{f,ms,at:t+ms});return n};window.clearInterval=i=>iv.delete(i);
@@ -31,6 +31,6 @@ const go=s=>js(`(()=>{const e=document.querySelector('#work');scrollTo({top:${s}
 await go(stops[0]); await wait(3500);
 if(name!=="hero"&&name!=="take")for(let k=0;k<80;k++)await js("__tick(50)"); 
 // The page invites the visitor to scroll and grab, which a picture cannot do.
-const still=()=>js(`(()=>{const w=document.createTreeWalker(document.body,4);let n;while(n=w.nextNode()){const v=n.nodeValue.replace(" Scroll to walk around four of my projects.","").replace(" Grab it and throw it.","").replace("Grab and throw","Mass");if(v!==n.nodeValue)n.nodeValue=v}})()`);
+const still=()=>js(`(()=>{const w=document.createTreeWalker(document.body,4);let n;while(n=w.nextNode()){const v=n.nodeValue.replace(" Scroll to walk around five of my projects.","").replace(" Grab it and throw it.","").replace("Grab and throw","Mass");if(v!==n.nodeValue)n.nodeValue=v}})()`);
 for(let k=0;k<N;k++){await go(at(k/N)); await js("__tick(50)"); await still(); writeFileSync(`${S}/loops/${name}/${String(k).padStart(3,"0")}.png`,Buffer.from((await cmd("Page.captureScreenshot")).data,"base64"))}
 console.log(name,"done"); ws.close(); ch.kill();

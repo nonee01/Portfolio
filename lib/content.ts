@@ -27,6 +27,8 @@ export type Project = {
   // the blurb does. Poster is shown instead when the visitor asked for less motion.
   video?: { src: string; poster: string; alt: string }
   image?: { src: string; alt: string }
+  // Further pictures, shown under the first one.
+  more?: { src: string; alt: string }[]
 }
 
 export const projects: Project[] = [
@@ -56,6 +58,23 @@ export const projects: Project[] = [
       src: "/brake-gear-motor.jpg",
       alt: "Render of the brake gear motor: the electric motor on the left, the gearbox housing and its output shaft on the right.",
     },
+  },
+  {
+    id: "quadrant",
+    title: "Quadrant",
+    kind: "Personal · Power electronics",
+    blurb:
+      "The design of a 24 V motor drive that pushes and brakes in both directions, on a bench with a flywheel. Braking sends two thirds of the flywheel's energy back to the DC bus. The motor's low inductance decided the switching pattern: bipolar PWM would ripple by 7.3 A on a 6 A motor, unipolar by 1.8 A. Schematic, four-layer board and CAD are done and checked in simulation. It has not been built yet.",
+    stack: ["KiCad", "ngspice", "FreeCAD", "Blender", "Python", "Three.js"],
+    status: "private",
+    image: {
+      src: "/quadrant-bench.jpg",
+      alt: "Render of the test bench on a blue ground: the motor, a red coupling and the flywheel between two bearing blocks, with the drive board and its heatsink behind.",
+    },
+    more: [
+      { src: "/quadrant-board.jpg", alt: "Close-up of the drive board: six power devices bolted to the heatsink, two blue capacitors and the motor leads." },
+      { src: "/quadrant-flywheel.jpg", alt: "The steel flywheel on its shaft, between the two aluminium bearing blocks." },
+    ],
   },
   {
     id: "f1-monza",
@@ -236,9 +255,9 @@ export const en = {
   },
 
   stage: {
-    label: "Four machines in 3D",
-    intro: "Electromechanical engineering student, industrial digitalization option. Scroll to walk around four of my projects.",
-    titles: { car: "A lap of Monza", station: "Weld inspection station", gear: "Brake gear motor", pendulum: "Pendule simple" },
+    label: "Five machines in 3D",
+    intro: "Electromechanical engineering student, industrial digitalization option. Scroll to walk around five of my projects.",
+    titles: { car: "A lap of Monza", station: "Weld inspection station", gear: "Brake gear motor", quadrant: "Quadrant", pendulum: "Pendule simple" },
     // One per shot, after the name plate.
     lines: [
       "Ferrari SF-23, with the airflow of an OpenFOAM simulation.",
@@ -248,6 +267,13 @@ export const en = {
       "Two output shafts and their connections, designed by a team of two.",
       "Cut along the plane of the shafts. The parts we added are in red.",
       "Each shaft with its bearings, keys and spacers, in assembly order.",
+      "A 24 V drive that pushes and brakes a flywheel. Designed and simulated, not built yet.",
+      "24 V comes in through a fuse and a diode. Two capacitors keep the voltage steady.",
+      "Q1 connects the motor to 24 V and lets go, 20,000 times a second. U1 drives its gate.",
+      "The current crosses the motor and turns the flywheel.",
+      "Back on the board, the shunt measures the current. Q4 sends it to ground.",
+      "Braking sends the energy back. Above 30.4 V, Q5 burns the excess in a resistor.",
+      "The whole loop at half output. The colours are the average voltage.",
       "A mass on a ball joint, solved live. Grab it and throw it.",
       "From above, the orbit turns slowly on itself and draws a rosette.",
     ],
@@ -256,6 +282,7 @@ export const en = {
       cp: { alt: "C p equals p minus p infinity, over one half rho U squared", note: "Pressure on the skin, red where the air stops and blue where it pulls." },
       nugget: { alt: "d greater than or equal to 4 times the square root of t", note: "The smallest nugget the station accepts for a sheet of thickness t, in millimetres." },
       key: { alt: "L greater than F over h times p adm", note: "Key length, set by the pressure the hub can take." },
+      ripple: { alt: "Delta I equals V over 8 L f", note: "The largest current ripple with unipolar PWM, 1.8 A on this motor." },
       pendulum: { alt: "r double dot equals g minus, r dot squared plus r dot g, over L squared, times r", note: "The tension keeps the mass on a sphere." },
     },
     // Named after the parts in the models.
@@ -270,6 +297,18 @@ export const en = {
       roue_10: "Gear",
       roue_4: "Chain wheel",
       boitier_arbre_7: "Bearing housing",
+      motor_re_40: "Motor",
+      flywheel: "Flywheel",
+      fuse: "Fuse",
+      diode: "Diode",
+      capacitors: "Capacitors",
+      q1: "Q1",
+      u1: "U1 gate driver",
+      shunt: "Shunt",
+      q4: "Q4",
+      q5: "Q5",
+      resistor: "To the brake resistor",
+      u4: "Comparator",
       mass: "Grab and throw",
     },
     film: "Watch the film",

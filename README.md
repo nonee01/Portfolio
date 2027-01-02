@@ -5,13 +5,15 @@ My personal site, in [English](https://yassine-elaidous.vercel.app) and in
 plate, with black lines on white paper and colour only where the physics needs
 it.
 
-[![One camera take past the four machines](media/loops/take.webp)](https://yassine-elaidous.vercel.app)
+[![One camera take past the five machines](media/loops/take.webp)](https://yassine-elaidous.vercel.app)
 
-Scrolling moves one camera around four machines from my projects.
+Scrolling moves one camera around five machines from my projects.
 
 - A Ferrari SF-23 with the pressure and airflow of an OpenFOAM simulation
 - The station we built to inspect spot welds, assembled and exploded
 - A brake gear motor, cut open and then taken apart shaft by shaft
+- A motor drive on its flywheel bench. The camera follows the current through
+  the circuit board, the motor and back
 - A spherical pendulum solved live, which you can grab and throw
 
 ![The gear motor taken apart](media/loops/gear.webp) ![The pendulum and its rosette](media/loops/pendulum.webp)

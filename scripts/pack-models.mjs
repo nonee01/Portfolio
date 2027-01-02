@@ -1,14 +1,14 @@
 // Packs the CAD and CFD data into public/models/*.bin.gz: quantised vertices, triangles,
 // and the two kinds of line a technical drawing shows, sharp edges and silhouettes.
-// Usage: node scripts/pack-models.mjs <station dir> <gear motor 3D dir> <f1 demo data dir> <pendulum.json>
-// The last one comes from scripts/export-pendulum.py.
+// Usage: node scripts/pack-models.mjs <station dir> <gear motor 3D dir> <f1 demo data dir> <pendulum.json> <quadrant.json>
+// The last two come from scripts/export-pendulum.py and export-quadrant.py. Write - for a model to leave as it is.
 import { readFileSync, writeFileSync, existsSync } from "node:fs"
 import { gzipSync } from "node:zlib"
 import { join } from "node:path"
 import { MeshoptSimplifier as simplifier } from "meshoptimizer"
 
-const [station, gear, f1, pendulum] = process.argv.slice(2)
-if (!station || !gear || !f1 || !pendulum) throw new Error("usage: pack-models.mjs <station> <gear> <f1> <pendulum.json>")
+const [station, gear, f1, pendulum, quadrant] = process.argv.slice(2)
+if (!quadrant) throw new Error("usage: pack-models.mjs <station> <gear> <f1> <pendulum.json> <quadrant.json>, - to skip one")
 await simplifier.ready
 
 function readStl(file) {
@@ -100,7 +100,7 @@ function write(name, parts, extra = {}) {
   const head = { lo, size, ...extra.head, parts: [] }
   for (const { mesh, angle = 32, ...meta } of parts) {
     const wide = mesh.p.length / 3 > 65535, Index = wide ? Uint32Array : Uint16Array
-    const { sharp, smooth } = edges(mesh, angle)
+    const { sharp, smooth } = mesh.sharp ? { sharp: mesh.sharp, smooth: [] } : edges(mesh, angle)
     head.parts.push({
       ...meta, wide,
       p: put(Uint16Array.from(mesh.p, (x, i) => Math.round(((x - lo[i % 3]) / size) * 65535))),
@@ -121,20 +121,25 @@ function write(name, parts, extra = {}) {
 const soup = (p) => weld(p, Uint32Array.from({ length: p.length / 3 }, (_, i) => i), 1e-3)
 
 // 1. The weld inspection station, part by part.
+if (station !== "-") {
 const assembly = JSON.parse(readFileSync(join(station, "assembly.json"), "utf8"))
 write("station", assembly.parts.filter((q) => q.in_assembly).flatMap((q) =>
   q.meshes.map((f) => ({ name: f.replace(".stl", ""), kind: q.colour, added: q.name === "eprouvette", mesh: simplify(soup(readStl(join(station, "mesh", f))), 0.05) }))))
+}
 
 // The gear motor is exported lying down. Stand it the way its assembly drawing shows it, motor hanging.
 const upright = (p) => p.map((_, i) => (i % 3 === 0 ? -p[i + 2] : i % 3 === 1 ? p[i] : p[i - 2]))
 
 // 2. The brake gear motor. `added` marks the parts the study designed. They are drawn in red.
+if (gear !== "-") {
 const pieces = JSON.parse(readFileSync(join(gear, "export/pieces.json"), "utf8"))
 write("gear-motor", Object.entries(pieces).filter(([n]) => existsSync(join(gear, `export/complet/${n}.stl`))).map(([name, q]) => ({
   name, kind: q.categorie, added: q.ajoutee, mesh: simplify(soup(upright(readStl(join(gear, `export/complet/${name}.stl`)))), 0.12),
 })))
+}
 
 // 3. The Ferrari, with the pressure coefficient on its skin, and the streamlines around it.
+if (f1 !== "-") {
 const raw = (f, T) => { const b = readFileSync(join(f1, f)); return new T(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)) }
 const cp = raw("ferrari_sf23_openfoam_cp.bin", Float32Array)
 const car = simplify(weld(raw("ferrari_sf23_positions.bin", Float32Array), raw("ferrari_sf23_triangles.bin", Uint32Array), 2e-4, cp.map((x) => (x + 1.5) / 2.5)), 0.004, 210000)
@@ -154,6 +159,23 @@ write("car", [{ name: "car", kind: "car", angle: 48, mesh: car }], {
     return { fast, p: put(Int16Array.from(p, (x) => Math.max(-32768, Math.min(32767, x)))), v: put(Uint8Array.from(v)), at: put(Uint32Array.from(at)) }
   },
 })
+}
 
 // 4. The spherical pendulum. Its value is r / L, which the page multiplies by the speed of the mass.
-write("pendulum", JSON.parse(readFileSync(pendulum, "utf8")).map(({ name, p, t, value }) => ({ name, kind: "pendulum", angle: 50, mesh: weld(p, t, 1e-3, value) })))
+if (pendulum !== "-") write("pendulum", JSON.parse(readFileSync(pendulum, "utf8")).map(({ name, p, t, value }) => ({ name, kind: "pendulum", angle: 50, mesh: weld(p, t, 1e-3, value) })))
+
+// 5. The four-quadrant chopper on its bench. The lines are the current loop, coloured by average voltage.
+if (quadrant !== "-") {
+  const { parts, lines } = JSON.parse(readFileSync(quadrant, "utf8"))
+  write("quadrant", parts.map(({ name, p, t, sharp }) => ({ name, kind: sharp ? "copper" : "bench", mesh: sharp ? { p, t, sharp, extra: [] } : simplify(weld(p, t, 1e-3), name === "board" ? 0.06 : 0.04) })), {
+    lines: (put, lo, size) => {
+      const p = [], v = [], at = [0]
+      for (const line of lines) {
+        for (const q of line) { for (let a = 0; a < 3; a++) p.push(Math.round(((q[a] - lo[a]) / size) * 8000)); v.push(Math.round(q[3] * 255)) }
+        at.push(v.length)
+      }
+      // pace: millimetres between two pulses, the same everywhere since the current is the same everywhere
+      return { fast: 1, pace: 130, p: put(Int16Array.from(p)), v: put(Uint8Array.from(v)), at: put(Uint32Array.from(at)) }
+    },
+  })
+}
