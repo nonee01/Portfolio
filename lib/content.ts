@@ -286,7 +286,7 @@ export const en = {
     paragraphs: [
       "I study electromechanical engineering at ENSAM Meknès, with the industrial digitalization option. In autumn 2026 I sized the shafts and connections of a brake gear motor with a teammate, and I was in charge of the software for a station that inspects spot welds.",
       "I have seen both sides in companies too. At Lear I followed an electronics assembly line and built a dashboard of its test defects with a colleague. At COD Partner I wrote the tool that watches about 300 services on a Linux estate.",
-      "At school I lead the cybersecurity section of Gadz'IT, and I handle contacts and sponsoring for the Space Club. I speak Arabic, Amazigh, French and English.",
+      "At school I lead the cybersecurity section of Gadz'IT, and I handle contacts and sponsoring for the Space Club. I speak English, French, Amazigh and Arabic, and I aspire to learn Mandarin Chinese.",
     ],
     // Explains why so few projects link to their code.
     quiet: "Much of my code is private, because it was written for a company or holds my own data. The parts list says what each project does.",

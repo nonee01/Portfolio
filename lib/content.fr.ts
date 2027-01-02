@@ -178,7 +178,7 @@ export const fr: Content = {
     paragraphs: [
       "J’étudie le génie électromécanique à l’ENSAM Meknès, option digitalisation industrielle. À l’automne 2026, j’ai dimensionné en binôme les arbres et les liaisons d’un moto-réducteur frein, et j’étais responsable du logiciel d’un poste qui inspecte des soudures par points.",
       "J’ai aussi vu les deux côtés en entreprise. Chez Lear, j’ai suivi une ligne d’assemblage électronique et développé avec un collègue un tableau de bord de ses défauts de test. Chez COD Partner, j’ai écrit l’outil qui surveille environ 300 services sur un parc Linux.",
-      "À l’école, je dirige le pôle cybersécurité de Gadz’IT et je m’occupe des contacts et du sponsoring du Space Club. Je parle arabe, amazigh, français et anglais.",
+      "À l’école, je dirige le pôle cybersécurité de Gadz’IT et je m’occupe des contacts et du sponsoring du Space Club. Je parle anglais, français, amazigh et arabe, et j’aspire à apprendre le chinois mandarin.",
     ],
     quiet: "Une grande partie de mon code est privée, parce qu’elle a été écrite pour une entreprise ou contient mes propres données. La nomenclature dit ce que fait chaque projet.",
     path: [
